@@ -1,0 +1,88 @@
+<div id="ukr-test">
+<style>
+#ukr-test{max-width:640px;margin:0 auto;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;color:#222;line-height:1.7}
+#ukr-test *{box-sizing:border-box}
+#ukr-test .ukr-card{border:1px solid #d8d8d8;border-radius:10px;padding:16px;margin:0 0 16px;background:#fff}
+#ukr-test .ukr-q{font-weight:700;margin:0 0 8px}
+#ukr-test textarea{width:100%;min-height:64px;padding:8px;border:1px solid #bbb;border-radius:6px;font-size:16px}
+#ukr-test button{font-size:16px;padding:10px 16px;border-radius:8px;border:1px solid #888;background:#f5f5f5;cursor:pointer;margin:8px 8px 0 0}
+#ukr-test .ukr-ans{display:none;margin-top:10px;padding:10px;background:#f3f8ff;border-radius:6px}
+#ukr-test .ukr-judge button.on{background:#1a73e8;color:#fff;border-color:#1a73e8}
+#ukr-test .ukr-send{background:#1a73e8;color:#fff;border-color:#1a73e8;width:100%;margin:0}
+#ukr-test .ukr-send[disabled]{background:#ccc;border-color:#ccc;cursor:not-allowed}
+#ukr-test .ukr-msg{margin-top:12px;font-weight:700}
+</style>
+<h2 style="margin:0 0 12px">テスト：チェックテスト（3問）</h2>
+<p id="ukr-who" style="margin:0 0 16px;color:#555"></p>
+<div id="ukr-list"></div>
+<button class="ukr-send" id="ukr-send" disabled>先生に送る</button>
+<div class="ukr-msg" id="ukr-msg"></div>
+<script>
+(function(){
+  // ▼ここに、Apps Script の「ウェブアプリのURL」を貼る
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbw1mDllruIoDLiRWzK3DgewY_N4GtqmPgJtXB6pFbB89STucUH7yaf1vykGNi29GWTT/exec';
+  // ▲
+  var Q = [
+    {n:1, ja:'彼は毎日、学校まで歩いて行く。', en:'He walks to school every day.'},
+    {n:2, ja:'私は昨日、友達に手紙を書いた。', en:'I wrote a letter to my friend yesterday.'},
+    {n:3, ja:'この本は読む価値がある。', en:'This book is worth reading.'}
+  ];
+  var params = new URLSearchParams(location.search);
+  var student = (params.get('id') || '').slice(0,40);
+  var sid = 's' + Date.now() + '-' + Math.random().toString(36).slice(2,8);
+  var judge = {}, texts = {};
+  var who = document.getElementById('ukr-who');
+  who.textContent = student ? ('生徒ID：' + student) : '生徒IDがありません（先生から渡されたリンクを開いてください）';
+  var list = document.getElementById('ukr-list');
+  var sendBtn = document.getElementById('ukr-send');
+  var msg = document.getElementById('ukr-msg');
+
+  Q.forEach(function(q){
+    var card = document.createElement('div'); card.className = 'ukr-card';
+    var t = document.createElement('p'); t.className = 'ukr-q'; t.textContent = '問' + q.n + '　' + q.ja;
+    var ta = document.createElement('textarea'); ta.placeholder = '自分の答えを書く';
+    ta.addEventListener('input', function(){ texts[q.n] = ta.value; });
+    var show = document.createElement('button'); show.type = 'button'; show.textContent = '答えを見る';
+    var ans = document.createElement('div'); ans.className = 'ukr-ans';
+    var a = document.createElement('div'); a.textContent = '答え：' + q.en;
+    var jd = document.createElement('div'); jd.className = 'ukr-judge';
+    var lab = document.createElement('div'); lab.textContent = '自分の判定'; lab.style.marginTop = '8px';
+    ans.appendChild(a); ans.appendChild(lab); ans.appendChild(jd);
+    ['○','△','×'].forEach(function(m){
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = m;
+      b.addEventListener('click', function(){
+        judge[q.n] = m;
+        Array.prototype.forEach.call(jd.children, function(x){ x.className = ''; });
+        b.className = 'on';
+        refresh();
+      });
+      jd.appendChild(b);
+    });
+    show.addEventListener('click', function(){ ans.style.display = 'block'; show.style.display = 'none'; });
+    card.appendChild(t); card.appendChild(ta); card.appendChild(show); card.appendChild(ans);
+    list.appendChild(card);
+  });
+
+  function refresh(){
+    var all = Q.every(function(q){ return judge[q.n]; });
+    sendBtn.disabled = !(all && student);
+  }
+
+  sendBtn.addEventListener('click', function(){
+    if (ENDPOINT.indexOf('http') !== 0) { msg.textContent = '送り先のURLがまだ入っていません。'; return; }
+    sendBtn.disabled = true; msg.textContent = '送っています…';
+    var body = JSON.stringify({
+      sid: sid, student: student, page: location.pathname, ua: navigator.userAgent.slice(0,150),
+      answers: Q.map(function(q){ return {q:q.n, judge:judge[q.n], text:texts[q.n] || ''}; })
+    });
+    fetch(ENDPOINT, {method:'POST', body: body})
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if (j && j.ok) { msg.textContent = '送りました。ありがとう！'; }
+        else { msg.textContent = '送れませんでした。もう一度押してください。（原因：' + String(j && j.error) + '）'; sendBtn.disabled = false; }
+      })
+      .catch(function(){ msg.textContent = '送れなかったかもしれません。もう一度押してください。'; sendBtn.disabled = false; });
+  });
+})();
+</script>
+</div>
