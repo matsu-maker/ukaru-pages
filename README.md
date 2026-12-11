@@ -4,5 +4,5 @@
 
 - `template/` … 新しい生徒用のひな形。フォルダごとコピーして `k02/` などにし、中身の問いを差し替える（使い方は index.html 冒頭のコメント）
 - `k01/` … 生徒 k01 のページ
-- リンクは `https://matsu-maker.github.io/ukaru-pages/<フォルダ>/?id=<生徒ID>`。`?id=` がないと印は送られない。先生の試しは `?id=test`
+- リンクは `https://matsu-maker.github.io/ukaru-pages/<フォルダ>/?id=<生徒ID>`。`?id=` がないと印は送られない。試しは `?id=test`
 - ○△×？ の印は Google スプレッドシート「受かる地図　記録」の「記録」シートに届く

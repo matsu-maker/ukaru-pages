@@ -16,7 +16,7 @@
 <h2 style="margin:0 0 12px">テスト：チェックテスト（3問）</h2>
 <p id="ukr-who" style="margin:0 0 16px;color:#555"></p>
 <div id="ukr-list"></div>
-<button class="ukr-send" id="ukr-send" disabled>先生に送る</button>
+<button class="ukr-send" id="ukr-send" disabled>送る</button>
 <div class="ukr-msg" id="ukr-msg"></div>
 <script>
 (function(){
@@ -33,7 +33,7 @@
   var sid = 's' + Date.now() + '-' + Math.random().toString(36).slice(2,8);
   var judge = {}, texts = {};
   var who = document.getElementById('ukr-who');
-  who.textContent = student ? ('生徒ID：' + student) : '生徒IDがありません（先生から渡されたリンクを開いてください）';
+  who.textContent = student ? ('生徒ID：' + student) : '生徒IDがありません（渡されたリンクを開いてください）';
   var list = document.getElementById('ukr-list');
   var sendBtn = document.getElementById('ukr-send');
   var msg = document.getElementById('ukr-msg');
