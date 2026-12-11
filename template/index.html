@@ -465,7 +465,7 @@ setInterval(upd,1500);addEventListener('load',upd)})()
 <script>
 /* 利用記録：開いた・タップ・見ている時間の目安を、別の記録先に送る。先生モード・id=test・IDなしは送らない。LOG_ENDPOINTが空なら何もしない */
 (function(){try{
-const LOG_ENDPOINT='';
+const LOG_ENDPOINT='https://script.google.com/macros/s/AKfycbx32_flNkHzStiSWvpfyBE0DV2UfBuTqmYrckiCc0PM8wgNzQDSMvjYhxBrwiadxDpR/exec';
 const P=new URLSearchParams(location.search),sid=(P.get('id')||'').trim();
 if(!LOG_ENDPOINT||!sid||sid==='test'||P.has('key'))return;
 const page=location.pathname.replace(/^\/ukaru-pages/,'')||'/';
