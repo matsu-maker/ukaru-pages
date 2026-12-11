@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
@@ -494,6 +494,7 @@ send(true);
 <script>
 /* 毎日の課題：Mar の形（日付の横ボタン／「〇/〇にやること」／「〇/〇までにやること」） */
 (function(){
+document.documentElement.dataset.theme='light';
 const W=document.querySelector('#fk .kdwrap');if(!W)return;const P0=new URLSearchParams(location.search);
 if(P0.has('view')){document.body.classList.add('ukview');const n=document.createElement('p');n.className='ukvn';n.textContent='生徒（'+(P0.get('id')||'')+'）の記録を見ています。ここでは押せません。';const h1=document.querySelector('#fk>h1');if(h1)h1.after(n)}
 {const h=document.querySelector('#fk>h1');if(h)h.textContent='毎日の課題';document.title='毎日の課題';W.classList.remove('ftodo');W.classList.add('kdplain')}
@@ -545,6 +546,23 @@ body{background:#f6f7f9}#fk>h1{font-size:24px}
 #fk .tdy .nt{font-size:14px;color:#5d6676;margin:0}
 #fk .tdy .rs{font-size:14px;font-weight:700;color:#c4302b}
 #fk .tdy li.tli[hidden]{display:none}
+@media(max-width:600px){
+ main{padding-left:6px!important;padding-right:6px!important}
+ #fk .tdy{border-width:1.5px;padding:6px 2px;border-radius:10px}
+ #fk .tdy details.door{border:0}
+ #fk .tdy details.door>summary{padding:8px 6px}
+ #fk .tdy details.door>.in{padding:0}
+ #fk .tdy li.tli{padding:8px 0;border:0;border-bottom:1px solid #dfe3ea;border-radius:0}#fk .tdy li.tli.dn{border-radius:6px}
+ #fk .tdy details.tdfk{border:0;border-top:1px solid #dfe3ea;border-radius:0}
+ #fk .tdy details.tdfk>summary{padding:8px 2px}
+ #fk .tdy .tdfk>.in{padding:0}
+ #fk .tdy .tdfk .fdin,#fk .tdy .tdfk details>.in,#fk .tdy .tdfk .in.prob{padding-left:2px!important;padding-right:2px!important;margin-left:0!important;margin-right:0!important}
+ #fk .tdy .tdfk details.fprob,#fk .tdy .tdfk details.fans,#fk .tdy .tdfk .kdredo,#fk .tdy .tdfk .fq{margin-left:0!important;margin-right:0!important}
+ #fk .tdy .tdfk .ptext,#fk .tdy .tdfk .kp{padding-left:6px!important;padding-right:6px!important}
+ #fk .tdy .tdfk .ptext p.dai{padding-left:1.3em!important}
+ #fk .tdy .tdfk .fdin,#fk .tdy .tdfk .in.prob{padding-left:0!important;padding-right:0!important}
+}
+
 main{max-width:1180px!important}
 #fk .tdy li.tli{flex-wrap:wrap}
 #fk .tdy li.tli>.tdfk{flex:1 1 100%;min-width:0;margin-top:4px}
