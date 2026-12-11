@@ -738,7 +738,7 @@ function yli(key){const li=document.createElement('li');li.className='tli yk';
  li.innerHTML='<button type="button" class="cb"></button><div class="bd"><span class="tt"><span class="sj">予備校</span>予備校の復習（物理・化学）</span><span class="ds"></span><span class="ykin"><label>物理 <input type="number" min="0" max="99" inputmode="numeric" data-s="p"> 問</label><label>化学 <input type="number" min="0" max="99" inputmode="numeric" data-s="c"> 問</label></span></div>';
  const v=Y[key]||{};li.querySelectorAll('input').forEach(i=>{if(v[i.dataset.s]!=null&&v[i.dataset.s]!=='')i.value=v[i.dataset.s];
   i.addEventListener('change',()=>{const o=Y[key]||{};o[i.dataset.s]=i.value===''?'':Math.max(0,Math.min(99,parseInt(i.value,10)||0));o.t=Date.now();Y[key]=o;try{localStorage.setItem(YK,JSON.stringify(Y))}catch(e){}
-   upd();if(window.__ukrSend)window.__ukrSend('yobi-'+key,'物理'+(o.p||0)+'問・化学'+(o.c||0)+'問','予備校の復習 '+key+'｜物理'+(o.p||0)+'問・化学'+(o.c||0)+'問')})});
+   upd();clearTimeout(li.yt);li.yt=setTimeout(()=>{if(window.__ukrSend)window.__ukrSend('yobi-'+key,'物理'+(o.p||0)+'問・化学'+(o.c||0)+'問','予備校の復習 '+key+'｜物理'+(o.p||0)+'問・化学'+(o.c||0)+'問')},1500)})});
  li.key=key;tdBind(li,key+':yobi','予備校の復習 '+key);return li}
 /* 箱を作る */
 const box=document.createElement('section');box.className='tdy';
