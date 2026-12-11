@@ -381,7 +381,7 @@ const student=(P.get('id')||'').slice(0,40),TKEY=(P.get('key')||'').slice(0,80),
 const err=$('#fk-err'),ok=$('#fk-ok');
 const showErr=m=>{err.textContent=m;err.hidden=false};
 if(!student)showErr('生徒IDがありません。先生から渡されたリンクを開いてください（印は送られません）');
-if(TM&&student){const w=$('#fk .kdwrap');if(w){const p=document.createElement('p');p.className='ktm';p.textContent='先生モード（'+student+'）：○△× を押すと「授業」の印になります。生徒の札を押すと、付け替え・消すができます。';w.prepend(p)}}
+if(TM&&student){const w=$('#fk .kdwrap');if(w){const p=document.createElement('p');p.className='ktm';p.textContent='先生モード（'+student+'）：○△× を押すと「授業」の印になります。？ は生徒の「？」を付ける・外すボタンです。生徒の札を押すと、付け替え・消すができます。';w.prepend(p)}}
 const KEY='ukr-fk-'+(TM?'t-':'')+(student||'none'),QK='ukr-fkq-'+(TM?'t-':'')+(student||'none');
 const ld=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return []}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -410,7 +410,7 @@ async function edit(op){$$('#fk .ked').forEach(x=>x.remove());
  catch(e){showErr('直せませんでした（'+String(e.message||e).slice(0,60)+'）。ページを開き直してから、もう一度ためしてください')}}
 function render(){
  $$('#fk .mk').forEach(box=>{const q=box.dataset.q,rt=resetT(dayOf(q));
-  if(!box.firstChild)(TM?['o','s','x']:['o','s','x','q']).forEach(m=>{const b=document.createElement('button');b.type='button';b.dataset.m=m;b.textContent=m==='q'?'？':LBL[m];b.addEventListener('click',()=>press(q,m));box.appendChild(b)});
+  if(!box.firstChild)['o','s','x','q'].forEach(m=>{const b=document.createElement('button');b.type='button';b.dataset.m=m;b.textContent=m==='q'?'？':LBL[m];b.addEventListener('click',()=>press(q,m));box.appendChild(b)});
   const r=rounds(q,'mk'),tr=rounds(q,'tmk'),mine=TM?tr:r,last=mine.filter(x=>x.t>=rt).pop();
   $$('button',box).forEach(b=>b.classList.toggle('on',b.dataset.m==='q'?qOn(q):!!last&&last.m===b.dataset.m));
   const h=$('#fk .mh[data-q="'+q+'"]');h.textContent='';
@@ -433,7 +433,7 @@ async function flush(){if(busy||!Q.length||!student)return;busy=true;const batch
   Q=Q.slice(batch.length);sv(QK,Q);err.hidden=true;ok.hidden=false;clearTimeout(flush.h);flush.h=setTimeout(()=>ok.hidden=true,1800)}
  catch(e){showErr('先生に送れませんでした。通信が戻ったら、次に印を押したときにまとめて送ります')}
  busy=false;if(Q.length&&err.hidden)flush()}
-function press(q,m){if(TM){if(m!=='q')add({k:'tmk',q,m});return}if(m==='q')add({k:'q',q,on:!qOn(q)});else add({k:'mk',q,m})}
+function press(q,m){if(m==='q')add({k:'q',q,on:!qOn(q)});else if(TM)add({k:'tmk',q,m});else if(m==='q')add({k:'q',q,on:!qOn(q)});else add({k:'mk',q,m})}
 $$('#fk details.fans').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)add({k:'open',q:d.dataset.q})}));
 function pull(){if(!student)return;fetch(ENDPOINT+'?id='+encodeURIComponent(student)+'&page='+encodeURIComponent(location.pathname)).then(r=>r.json()).then(j=>{if(!j||!j.ok||!Array.isArray(j.rows))return;
  const pend=new Set(Q.map(x=>x.t));const keep=EV.filter(e=>!SENT(e.k)||pend.has(e.t));const srv=[];let prev=0;
