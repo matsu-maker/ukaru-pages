@@ -378,7 +378,7 @@ body.ns-on .subjs,body.ns-on .toc,body.ns-on #toc-bx,body.ns-on #toc-sb,body.ns-
 const ENDPOINT='https://script.google.com/macros/s/AKfycbw1mDllruIoDLiRWzK3DgewY_N4GtqmPgJtXB6pFbB89STucUH7yaf1vykGNi29GWTT/exec';
 const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)];
 const LBL={o:'○',s:'△',x:'×'},M={'○':'o','△':'s','×':'x'},W15=15*1000,TT='【授業】',TT0='【先生】';
-const P=new URLSearchParams(location.search);
+const P=new URLSearchParams(location.search);const VIEW=P.has('view');
 const student=(P.get('id')||'').slice(0,40),TKEY=(P.get('key')||'').slice(0,80),TM=!!TKEY;
 const err=$('#fk-err');
 const showErr=m=>{err.textContent=m;err.hidden=false};
@@ -429,13 +429,13 @@ function add(ev){ev={...ev,t:Date.now()};EV.push(ev);sv(KEY,EV);render();
  if(SENT(ev.k)){const pre=ev.k==='tmk'?TT:(ev.k==='q'?(ev.on?'【？】':'【？を外した】'):'');
   Q.push({t:ev.t,q:dayOf(ev.q)+'-'+ev.q,judge:ev.k==='q'?(ev.on?'？':'？を外した'):LBL[ev.m],text:pre+qlab(ev.q)+'（'+fmt(ev.t)+'）'});sv(QK,Q);flush()}}
 let busy=false;
-async function flush(){if(busy||!Q.length||!student)return;busy=true;const batch=Q.slice();
+async function flush(){if(busy||!Q.length||!student||VIEW)return;busy=true;const batch=Q.slice();
  try{const r=await fetch(ENDPOINT,{method:'POST',body:JSON.stringify({sid:newSid(),student,page:location.pathname,ua:navigator.userAgent.slice(0,150),answers:batch})});
   const j=await r.json();if(!(j&&j.ok))throw new Error(String(j&&j.error));
   Q=Q.slice(batch.length);sv(QK,Q);err.hidden=true;flush.f=0}
  catch(e){flush.f=1}
  busy=false;if(Q.length&&!flush.f)flush()}
-window.__ukrSend=(q,judge,text)=>{if(!student||TM)return;Q.push({t:Date.now(),q,judge,text});sv(QK,Q);flush()};
+window.__ukrSend=(q,judge,text)=>{if(!student||TM||VIEW)return;Q.push({t:Date.now(),q,judge,text});sv(QK,Q);flush()};
 function press(q,m){if(m==='q')add({k:'q',q,on:!qOn(q)});else if(TM)add({k:'tmk',q,m});else if(m==='q')add({k:'q',q,on:!qOn(q)});else add({k:'mk',q,m})}
 $$('#fk details.fans').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)add({k:'open',q:d.dataset.q})}));
 function pull(){if(!student)return;fetch(ENDPOINT+'?id='+encodeURIComponent(student)+'&page='+encodeURIComponent(location.pathname)).then(r=>r.json()).then(j=>{if(!j||!j.ok||!Array.isArray(j.rows))return;try{window.dispatchEvent(new CustomEvent('ukr-rows',{detail:j.rows}))}catch(e){}
@@ -468,7 +468,7 @@ setInterval(upd,1500);addEventListener('load',upd)})()
 (function(){try{
 const LOG_ENDPOINT='https://script.google.com/macros/s/AKfycbx32_flNkHzStiSWvpfyBE0DV2UfBuTqmYrckiCc0PM8wgNzQDSMvjYhxBrwiadxDpR/exec';
 const P=new URLSearchParams(location.search),sid=(P.get('id')||'').trim();
-if(!LOG_ENDPOINT||!sid||sid==='test'||P.has('key'))return;
+if(!LOG_ENDPOINT||!sid||sid==='test'||P.has('key')||P.has('view'))return;
 const page=location.pathname.replace(/^\/ukaru-pages/,'')||'/';
 let q=[],last=Date.now(),lastFlush=0;
 const push=(t,l)=>{q.push([Date.now(),t,String(l||'').slice(0,40)]);if(q.length>200)q.shift()};
@@ -488,7 +488,8 @@ send(true);
 <script>
 /* 毎日の課題：Mar の形（日付の横ボタン／「〇/〇にやること」／「〇/〇までにやること」） */
 (function(){
-const W=document.querySelector('#fk .kdwrap');if(!W)return;
+const W=document.querySelector('#fk .kdwrap');if(!W)return;const P0=new URLSearchParams(location.search);
+if(P0.has('view')){document.body.classList.add('ukview');const n=document.createElement('p');n.className='ukvn';n.textContent='生徒（'+(P0.get('id')||'')+'）の記録を見ています。ここでは押せません。';const h1=document.querySelector('#fk>h1');if(h1)h1.after(n)}
 {const h=document.querySelector('#fk>h1');if(h)h.textContent='毎日の課題';document.title='毎日の課題';W.classList.remove('ftodo');W.classList.add('kdplain')}
 const P=new URLSearchParams(location.search);
 const student=(P.get('id')||'').slice(0,40);
@@ -500,6 +501,7 @@ const SJ={'化学':'c','物理':'b','数学':'m','英語':'e'};
 const h2=W.querySelector('.fth');const per=((h2&&h2.textContent.match(/（(.+)）/))||[])[1]||'';
 const em=per.match(/〜\s*(\d{1,2})\/(\d{1,2})/);const endD=em?toD(+em[1],+em[2]):null;
 const css=document.createElement('style');css.textContent=`
+body.ukview #fk .mk button,body.ukview #fk .tdy .cb,body.ukview #fk .tdy input{pointer-events:none}body.ukview #fk-err{display:none!important}#fk .ukvn{margin:0 0 8px;padding:8px 12px;border-radius:8px;background:#fff4d6;border:1px solid #e0b44a;font-weight:700;font-size:15px}
 #fk .kdwrap.kdplain{border:0;background:none;padding:0;margin:0}#fk .kdplain>.fth,#fk .kdplain>.kdprog{display:none}#fk .kdplain>.kdhow{margin-top:12px}
 body{background:#f6f7f9}#fk>h1{font-size:24px}
 #fk .tdy{background:#fff;border:2px solid #2457c5;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;margin:8px 0}
