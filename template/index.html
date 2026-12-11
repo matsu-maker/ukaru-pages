@@ -603,7 +603,7 @@ const T=[...W.querySelectorAll(':scope>details.kday')].map(el=>{
 const TK='ukr-td2-'+(student||'none');let TD={};try{TD=JSON.parse(localStorage.getItem(TK)||'{}')}catch(e){}
 const ON=k=>!!(TD[k]&&TD[k].on);
 function tdBind(li,key,name){li.tdkey=key;li.querySelector('.cb').addEventListener('click',()=>{const on=!ON(key);TD[key]={on,t:Date.now()};try{localStorage.setItem(TK,JSON.stringify(TD))}catch(e){}
- if(window.__ukrSend)window.__ukrSend('td-'+key,on?'済み':'済みを外した',name);upd()})}
+ if(window.__ukrSend)window.__ukrSend('td-'+key,on?'済み':'済みを外した',(on?'済み':'済みを外した')+'｜'+name);upd()})}
 /* 予備校の復習（1日10問が目安。物理・化学の問題数） */
 T.forEach(x=>tdBind(x.li,(x.d?(x.d.getMonth()+1)+'/'+x.d.getDate():x.el.dataset.day)+':'+x.el.dataset.day,x.title));
 const YK='ukr-yobi2-'+(student||'none');let Y={};try{Y=JSON.parse(localStorage.getItem(YK)||'{}')}catch(e){}
@@ -612,7 +612,7 @@ function yli(key){const li=document.createElement('li');li.className='tli yk';
  li.innerHTML='<button type="button" class="cb"></button><div class="bd"><span class="tt"><span class="sj">予備校</span>予備校の復習（物理・化学）</span><span class="ds"></span><span class="ykin"><label>物理 <input type="number" min="0" max="99" inputmode="numeric" data-s="p"> 問</label><label>化学 <input type="number" min="0" max="99" inputmode="numeric" data-s="c"> 問</label></span></div>';
  const v=Y[key]||{};li.querySelectorAll('input').forEach(i=>{if(v[i.dataset.s]!=null&&v[i.dataset.s]!=='')i.value=v[i.dataset.s];
   i.addEventListener('change',()=>{const o=Y[key]||{};o[i.dataset.s]=i.value===''?'':Math.max(0,Math.min(99,parseInt(i.value,10)||0));o.t=Date.now();Y[key]=o;try{localStorage.setItem(YK,JSON.stringify(Y))}catch(e){}
-   upd();if(window.__ukrSend)window.__ukrSend('yobi-'+key,'物理'+(o.p||0)+'問・化学'+(o.c||0)+'問','予備校の復習 '+key)})});
+   upd();if(window.__ukrSend)window.__ukrSend('yobi-'+key,'物理'+(o.p||0)+'問・化学'+(o.c||0)+'問','予備校の復習 '+key+'｜物理'+(o.p||0)+'問・化学'+(o.c||0)+'問')})});
  li.key=key;tdBind(li,key+':yobi','予備校の復習 '+key);return li}
 /* 箱を作る */
 const box=document.createElement('section');box.className='tdy';
@@ -661,8 +661,8 @@ function upd(){
    const w=document.createElement('div');w.className='in';w.appendChild(ul);d.appendChild(w);pl.appendChild(d)})}
 }
 /* 別の端末で押した □ と問題数も、記録から戻す（新しい方を使う） */
-window.addEventListener('ukr-rows',e=>{let ch=0;(e.detail||[]).forEach(r=>{const q=String(r.q||''),j=String(r.j||''),tm=+r.t||0;
- if(q.indexOf('td-')===0){const k=q.slice(3),on=j==='済み';if(!TD[k]||(TD[k].t||0)<tm){TD[k]={on,t:tm};ch=1}}
+window.addEventListener('ukr-rows',e=>{let ch=0;(e.detail||[]).forEach(r=>{const q=String(r.q||''),j=String(r.j||'')+' '+String(r.a||''),tm=+r.t||Date.parse(r.t)||0;
+ if(q.indexOf('td-')===0){const k=q.slice(3);if(!/済み/.test(j))return;const on=!/済みを外した/.test(j);if(!TD[k]||(TD[k].t||0)<tm){TD[k]={on,t:tm};ch=1}}
  else if(q.indexOf('yobi-')===0){const k=q.slice(5),m=j.match(/物理(\d+)問・化学(\d+)問/);if(m&&(!Y[k]||(Y[k].t||0)<tm)){Y[k]={p:+m[1],c:+m[2],t:tm};ch=1;const li=Object.values(Ys).find(l=>l.key===k);if(li){li.querySelector('input[data-s="p"]').value=m[1];li.querySelector('input[data-s="c"]').value=m[2]}}}});
  if(ch){try{localStorage.setItem(TK,JSON.stringify(TD));localStorage.setItem(YK,JSON.stringify(Y))}catch(e){}upd()}});
 show();upd();setInterval(upd,1500);
