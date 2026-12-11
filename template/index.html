@@ -265,6 +265,11 @@ body.ns-on .subjs,body.ns-on .toc,body.ns-on #toc-bx,body.ns-on #toc-sb,body.ns-
 .katex{font-size:1.1em}.ptext .katex,.bsq .katex{font-size:1.05em}</style>
 <style>#fk{display:block!important}</style>
 <style>#fk .fwarn[data-q]{display:none!important}</style>
+<link rel="stylesheet" href="../katex/katex.min.css">
+<script>
+/* エラーが出たら画面の上に出す（原因を見つけるため） */
+(function(){const sh=m=>{let b=document.getElementById('ukerr');if(!b){b=document.createElement('p');b.id='ukerr';b.style.cssText='margin:8px;padding:8px 12px;border:2px solid #c4302b;border-radius:8px;background:#fdecea;color:#c4302b;font-size:14px;font-weight:700';(document.body||document.documentElement).prepend(b)}b.textContent='画面の読み込みでエラー：'+String(m).slice(0,200)};addEventListener('error',e=>sh(e.message+' '+(e.filename||'').split('/').pop()+':'+e.lineno));addEventListener('unhandledrejection',e=>sh(e.reason&&e.reason.message||e.reason))})();
+</script>
 </head>
 <body class="fk-on">
 <main>
@@ -485,6 +490,7 @@ setInterval(()=>{if(document.visibilityState==='visible'&&Date.now()-last<120000
 send(true);
 }catch(e){}})();
 </script>
+
 <script>
 /* 毎日の課題：Mar の形（日付の横ボタン／「〇/〇にやること」／「〇/〇までにやること」） */
 (function(){
@@ -539,6 +545,18 @@ body{background:#f6f7f9}#fk>h1{font-size:24px}
 #fk .tdy .nt{font-size:14px;color:#5d6676;margin:0}
 #fk .tdy .rs{font-size:14px;font-weight:700;color:#c4302b}
 #fk .tdy li.tli[hidden]{display:none}
+main{max-width:1180px!important}
+#fk .tdy li.tli{flex-wrap:wrap}
+#fk .tdy li.tli>.tdfk{flex:1 1 100%;min-width:0;margin-top:4px}
+#fk .tdy .tdfk>.in{overflow-x:auto;min-width:0}
+#fk .tdy .tdfk .in *{max-width:100%;box-sizing:border-box}
+#fk .tdy .tdfk .in .katex,#fk .tdy .tdfk .in .katex *{max-width:none}
+#fk .tdy .tdfk .in .katex-display{overflow-x:auto;overflow-y:hidden}
+#fk .tdy .tdfk .in img,#fk .tdy .tdfk .in svg{height:auto}
+#fk .tdy .tdfk .in .ptext,#fk .tdy .tdfk .in .kp,#fk .tdy .tdfk .in .qx,#fk .tdy .tdfk .in .scroll{overflow-x:auto}
+#fk .tdy .tdfk .in p,#fk .tdy .tdfk .in li,#fk .tdy .tdfk .in .fa,#fk .tdy .tdfk .in .fqq{overflow-wrap:anywhere}
+@media(max-width:600px){#fk .tdy{padding:10px 8px}#fk .tdy details.door>.in{padding:0 4px 6px}#fk .tdy li.tli{padding:8px 6px}#fk .tdy li.tli>.tdfk{margin-left:0}#fk .tdy .tdfk>.in{padding:2px 2px 8px}}
+
 @media(max-width:600px){#fk .tdy li.tli{display:block}#fk .tdy li.tli>.cb{float:left;margin:0 8px 4px 0}}
 `;document.head.appendChild(css);
 /* 日ごとの課題を作る（元の details.kday はそのまま「問いを開く」の中に入れる。問いの名前は変えない） */
@@ -550,7 +568,7 @@ const T=[...W.querySelectorAll(':scope>details.kday')].map(el=>{
  if(el.dataset.day==='osa'){sub='';rest='おさらい（'+rest.replace(/^おさらい\s*/,'')+'）'}
  const min=(s.querySelector('.kdmin')||{}).textContent||'';
  const li=document.createElement('li');li.className='tli';
- li.innerHTML='<button type="button" class="cb"></button><div class="bd"><span class="tt"></span><span class="ds"></span><span class="rs" hidden></span><details class="tdfk"><summary></summary><div class="in"></div></details></div>';
+ li.innerHTML='<button type="button" class="cb"></button><div class="bd"><span class="tt"></span><span class="ds"></span><span class="rs" hidden></span></div><details class="tdfk"><summary></summary><div class="in"></div></details>';
  const tt=li.querySelector('.tt');if(sub){const b=document.createElement('span');b.className='sj '+(SJ[sub]||'');b.textContent=sub;tt.appendChild(b)}tt.appendChild(document.createTextNode(rest));
  el.open=true;li.querySelector('.tdfk .in').appendChild(el);
  const dl0=(raw.match(/^[^\s　]+/)||[''])[0].replace(/おさらい$/,'');return {el,d,dl0,li,min,title:rest,past:!!d&&d<td,today:!!d&&+d===+td,osa:el.dataset.day==='osa'}});
