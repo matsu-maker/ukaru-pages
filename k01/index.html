@@ -531,7 +531,7 @@ function askReset(rs){rs.textContent='';const t=document.createElement('span');t
  const y=document.createElement('button');y.type='button';y.textContent='リセットする';const n=document.createElement('button');n.type='button';n.textContent='やめる';
  const back=()=>{rs.textContent='';render()};y.addEventListener('click',()=>{add({k:'reset',d:rs.dataset.d});back()});n.addEventListener('click',back);rs.append(t,y,n)}
 function add(ev){ev={...ev,t:Date.now()};EV.push(ev);sv(KEY,EV);render();
- if(ev.k==='mk'||ev.k==='q'){Q.push({q:dayOf(ev.q)+'-'+ev.q,judge:ev.k==='mk'?LBL[ev.m]:(ev.on?'？':'？を外した'),text:qlab(ev.q)+'（'+fmt(ev.t)+'）'});sv(QK,Q);flush()}}
+ if(ev.k==='mk'||ev.k==='q'){Q.push({q:dayOf(ev.q)+'-'+ev.q,judge:ev.k==='mk'?LBL[ev.m]:(ev.on?'？':'？を外した'),text:(ev.k==='q'?(ev.on?'【？】':'【？を外した】'):'')+qlab(ev.q)+'（'+fmt(ev.t)+'）'});sv(QK,Q);flush()}}
 let busy=false;
 async function flush(){if(busy||!Q.length||!student)return;busy=true;const batch=Q.slice();
  try{const r=await fetch(ENDPOINT,{method:'POST',body:JSON.stringify({sid,student,page:location.pathname,ua:navigator.userAgent.slice(0,150),answers:batch})});
