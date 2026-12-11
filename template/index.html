@@ -532,6 +532,8 @@ body{background:#f6f7f9}#fk>h1{font-size:24px}
 #fk .tdy .ykin{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px}
 #fk .tdy .ykin label{display:inline-flex;align-items:center;gap:4px;font-size:16px}
 #fk .tdy .ykin input{width:4em;font:inherit;font-size:17px;padding:3px 6px;border:1px solid #bbb;border-radius:6px;text-align:right}
+#fk .kdhist{margin-top:14px}#fk .kdhist .hp{display:flex;flex-direction:column;gap:6px}#fk .kdhist .hp[hidden]{display:none}#fk .kdhist .pl{display:flex;flex-direction:column;gap:6px}
+#fk ul.rec{list-style:none;margin:0;padding:0}#fk ul.rec li{display:flex;flex-wrap:wrap;gap:2px 10px;padding:6px 4px;border-bottom:1px dashed #dfe3ea;font-size:15.5px}#fk ul.rec .rk{font-weight:700;color:#2b8a3e;width:1.2em}#fk ul.rec .rt{font-weight:700;flex:1 1 12em}#fk ul.rec .rd{color:#5d6676;font-size:14px}
 #fk .tdy .nt{font-size:14px;color:#5d6676;margin:0}
 #fk .tdy .rs{font-size:14px;font-weight:700;color:#c4302b}
 #fk .tdy li.tli[hidden]{display:none}
@@ -567,11 +569,13 @@ function yli(key){const li=document.createElement('li');li.className='tli yk';
  li.key=key;tdBind(li,key+':yobi','予備校の復習 '+key);return li}
 /* 箱を作る */
 const box=document.createElement('section');box.className='tdy';
-box.innerHTML='<div class="dys" role="group" aria-label="日付"></div><details class="door tdd1" open><summary></summary><div class="in"><ul class="tdl"></ul></div></details><details class="door tdd2" open><summary></summary><div class="in"><ul class="tdl"></ul><p class="nt nd" hidden>ぜんぶ済みです。</p><details class="door tdw-done"><summary></summary><div class="in"><ul class="tdl"></ul></div></details></div></details><p class="nt">終わったら □ を押してください。問いのある課題は、全部の問いに ○△×／？ を付けると □ に自動で ✓ が入ります。予備校の復習は、合わせて10問を入れると ✓ が入ります。</p>';
+box.innerHTML='<div class="dys" role="group" aria-label="日付"></div><details class="door tdd1" open><summary></summary><div class="in"><ul class="tdl"></ul></div></details><p class="nt">終わったら □ を押してください。問いのある課題は、全部の問いに ○△×／？ を付けると □ に自動で ✓ が入ります。予備校の復習は、合わせて10問を入れると ✓ が入ります。</p>';
+const hist=document.createElement('section');hist.className='tdy kdhist';
+hist.innerHTML='<div class="dys hsw" role="group" aria-label="記録"><button type="button" data-p="un" aria-pressed="true"></button><button type="button" data-p="past" aria-pressed="false"></button></div><div class="hp" data-p="un"><ul class="tdl"></ul><p class="nt hn">未完了の課題はありません。</p></div><div class="hp" data-p="past" hidden><div class="pl"></div></div><div class="hold" hidden></div>';
 const firstK=W.querySelector(':scope>.kdprog')||W.querySelector(':scope>details.kday');
-(firstK&&firstK.nextSibling?W.insertBefore(box,firstK.nextSibling):W.appendChild(box));{const how=W.querySelector(':scope>.kdhow');if(how)box.after(how)}
-const dys=box.querySelector('.dys'),u1=box.querySelector('.tdd1 ul'),d1s=box.querySelector('.tdd1>summary'),d2=box.querySelector('.tdd2'),u2=d2.querySelector(':scope>.in>ul'),dn=box.querySelector('.tdw-done'),u3=dn.querySelector('ul'),nd=box.querySelector('.nd');
-d2.querySelector(':scope>summary').textContent=(endD?lab(endD)+'までにやること':'この週のやり残し');
+(firstK&&firstK.nextSibling?W.insertBefore(box,firstK.nextSibling):W.appendChild(box));box.after(hist);{const how=W.querySelector(':scope>.kdhow');if(how)hist.after(how)}
+hist.querySelectorAll('.hsw button').forEach(b=>b.addEventListener('click',()=>{hist.querySelectorAll('.hsw button').forEach(x=>x.setAttribute('aria-pressed',x===b));hist.querySelectorAll('.hp').forEach(p=>p.hidden=p.dataset.p!==b.dataset.p)}));
+const dys=box.querySelector('.dys'),u1=box.querySelector('.tdd1 ul'),d1s=box.querySelector('.tdd1>summary'),u2=hist.querySelector('.hp[data-p="un"] ul'),hn=hist.querySelector('.hn'),pl=hist.querySelector('.pl'),hold=hist.querySelector('.hold');
 const cur=T.filter(x=>!x.past),past=T.filter(x=>x.past);
 const Ys={};cur.forEach(x=>{if(x.d&&!x.osa){const k=(x.d.getMonth()+1)+'/'+x.d.getDate();Ys[k]=yli(k)}});
 let SEL=cur[0]||null;
@@ -594,8 +598,21 @@ function upd(){
   if(y){const v=Y[k]||{},n=(+v.p||0)+(+v.c||0),[sp,sc]=ysum();const yd=n>=10||ON(y.tdkey);y.classList.toggle('dn',yd);y.querySelector('.cb').textContent=yd?'✓':'';
    y.querySelector('.ds').innerHTML='';y.querySelector('.ds').append('1日10問が目安｜この日 ',Object.assign(document.createElement('b'),{textContent:n+'問'}),'｜今週 物理 '+sp+'/30・化学 '+sc+'/30');all=all&&yd}
   x.btn.classList.toggle('alld',all)});
- let nr=0,nd2=0;past.forEach(x=>{const c=cnt(x);const ok=x.osa?ON(x.li.tdkey):(c.N>0&&c.o===c.N);if(ok){setLi(x,c,false);if(x.li.parentNode!==u3)u3.appendChild(x.li);nd2++}else{setLi(x,c,true);if(x.li.parentNode!==u2)u2.appendChild(x.li);nr++}});
- d2.hidden=!past.length;nd.hidden=!!nr||!nd2;u2.hidden=!nr;dn.hidden=!nd2;dn.querySelector(':scope>summary').textContent='済み（'+nd2+'件）'}
+ let nr=0;const rec=[];past.forEach(x=>{const c=cnt(x);const ok=x.osa?ON(x.li.tdkey):(c.N>0&&c.o===c.N);
+  if(ok||x.osa){setLi(x,c,false);if(x.li.parentNode!==hold)hold.appendChild(x.li)}else{setLi(x,c,true);if(x.li.parentNode!==u2)u2.appendChild(x.li);nr++}
+  const k=x.d?(x.d.getMonth()+1)+'/'+x.d.getDate():'';rec.push({x,c,k})});
+ u2.hidden=!nr;hn.hidden=!!nr;
+ const [b1,b2]=hist.querySelectorAll('.hsw button');b1.textContent='未完了の課題（'+nr+'）';
+ const days={};rec.forEach(r=>{(days[r.k]=days[r.k]||[]).push(r)});const ks=Object.keys(days).sort((a,b)=>{const p=s=>{const m=s.split('/');return toD(+m[0],+m[1])};return p(b)-p(a)});
+ b2.textContent='過去の記録（'+ks.length+'日分）';
+ const sig=JSON.stringify(rec.map(r=>[r.k,r.c,ON(r.x.li.tdkey)]))+JSON.stringify(Y)+JSON.stringify(TD);if(pl.dataset.sig!==sig){pl.dataset.sig=sig;const op=new Set([...pl.querySelectorAll('details[open]')].map(d=>d.dataset.k));pl.textContent='';
+  if(!ks.length){const p=document.createElement('p');p.className='nt';p.textContent='まだ過去の記録はありません。日付が過ぎた日の記録がここにたまります。';pl.appendChild(p)}
+  ks.forEach(k=>{const d=document.createElement('details');d.className='door';d.dataset.k=k;if(op.has(k))d.open=true;const sm=document.createElement('summary');const dd=days[k][0].x.d;sm.textContent=dd?lab(dd):k;d.appendChild(sm);const ul=document.createElement('ul');ul.className='tdl rec';
+   days[k].forEach(r=>{const li=document.createElement('li');const fin=r.x.osa?ON(r.x.li.tdkey):(ON(r.x.li.tdkey)||(r.c.N>0&&r.c.did===r.c.N));li.innerHTML='<span class="rk"></span><span class="rt"></span><span class="rd"></span>';li.querySelector('.rk').textContent=fin?'✓':'□';li.querySelector('.rt').textContent=r.x.title;
+    li.querySelector('.rd').textContent=r.x.osa?'':'付けた '+r.c.did+'/'+r.c.N+'・○ '+r.c.o+'・△ '+r.c.s+'・× '+r.c.x+'・？ '+r.c.q;ul.appendChild(li)});
+   if(!days[k][0].x.osa){const v=Y[k]||{},n=(+v.p||0)+(+v.c||0),fin=n>=10||ON(k+':yobi');const li=document.createElement('li');li.innerHTML='<span class="rk"></span><span class="rt"></span><span class="rd"></span>';li.querySelector('.rk').textContent=fin?'✓':'□';li.querySelector('.rt').textContent='予備校の復習';li.querySelector('.rd').textContent='物理 '+(+v.p||0)+'問・化学 '+(+v.c||0)+'問';ul.appendChild(li)}
+   const w=document.createElement('div');w.className='in';w.appendChild(ul);d.appendChild(w);pl.appendChild(d)})}
+}
 /* 別の端末で押した □ と問題数も、記録から戻す（新しい方を使う） */
 window.addEventListener('ukr-rows',e=>{let ch=0;(e.detail||[]).forEach(r=>{const q=String(r.q||''),j=String(r.j||''),tm=+r.t||0;
  if(q.indexOf('td-')===0){const k=q.slice(3),on=j==='済み';if(!TD[k]||(TD[k].t||0)<tm){TD[k]={on,t:tm};ch=1}}
