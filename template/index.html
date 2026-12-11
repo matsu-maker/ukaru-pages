@@ -462,5 +462,27 @@ const upd=()=>{const w=document.querySelector('#fk .kdwrap');if(!w)return;const 
  if(G.back.length)sec('back','前に△・×だった問い（いまは○）','g','')};
 setInterval(upd,1500);addEventListener('load',upd)})()
 </script>
+<script>
+/* 利用記録：開いた・タップ・見ている時間の目安を、別の記録先に送る。先生モード・id=test・IDなしは送らない。LOG_ENDPOINTが空なら何もしない */
+(function(){try{
+const LOG_ENDPOINT='';
+const P=new URLSearchParams(location.search),sid=(P.get('id')||'').trim();
+if(!LOG_ENDPOINT||!sid||sid==='test'||P.has('key'))return;
+const page=location.pathname.replace(/^\/ukaru-pages/,'')||'/';
+let q=[],last=Date.now(),lastFlush=0;
+const push=(t,l)=>{q.push([Date.now(),t,String(l||'').slice(0,40)]);if(q.length>200)q.shift()};
+const lab=el=>{try{const t=el.closest('a,button,summary,[role=button],label,select,input,.q,li')||el;const tg=(t.tagName||'').toLowerCase();if(tg==='input'||tg==='textarea'||tg==='select')return 'input:'+(t.id||t.name||t.type||tg);return (t.getAttribute('aria-label')||t.innerText||t.id||t.className||tg).replace(/\s+/g,' ').trim().slice(0,40)}catch(e){return ''}};
+const send=(force)=>{if(!q.length)return;const n=Date.now();if(!force&&n-lastFlush<30000)return;lastFlush=n;const ev=q.splice(0,q.length);
+const body=JSON.stringify({action:'log',student:sid,page:page,ua:navigator.userAgent.slice(0,100),ev:ev});
+try{if(force&&navigator.sendBeacon){navigator.sendBeacon(LOG_ENDPOINT,body)}else{fetch(LOG_ENDPOINT,{method:'POST',mode:'no-cors',body:body,keepalive:true}).catch(()=>{q=ev.concat(q).slice(-200)})}}catch(e){}};
+push('load',document.title);
+addEventListener('click',e=>{last=Date.now();push('tap',lab(e.target));send(false)},true);
+['scroll','keydown','touchstart'].forEach(n=>addEventListener(n,()=>{last=Date.now()},{passive:true,capture:true}));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){last=Date.now();push('show','')}else{push('hide','');send(true)}});
+addEventListener('pagehide',()=>{push('hide','');send(true)});
+setInterval(()=>{if(document.visibilityState==='visible'&&Date.now()-last<120000)push('hb','');send(false)},60000);
+send(true);
+}catch(e){}})();
+</script>
 </body>
 </html>
