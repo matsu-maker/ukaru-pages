@@ -405,7 +405,7 @@ function askReset(rs){rs.textContent='';const t=document.createElement('span');t
  const y=document.createElement('button');y.type='button';y.textContent='リセットする';const n=document.createElement('button');n.type='button';n.textContent='やめる';
  const back=()=>{rs.textContent='';render()};y.addEventListener('click',()=>{add({k:'reset',d:rs.dataset.d});back()});n.addEventListener('click',back);rs.append(t,y,n)}
 function add(ev){ev={...ev,t:Date.now()};EV.push(ev);sv(KEY,EV);render();
- if(ev.k==='mk'||ev.k==='q'){Q.push({q:dayOf(ev.q)+'-'+ev.q,judge:ev.k==='mk'?LBL[ev.m]:(ev.on?'？':'？を外した'),text:(ev.k==='q'?(ev.on?'【？】':'【？を外した】'):'')+qlab(ev.q)+'（'+fmt(ev.t)+'）'});sv(QK,Q);flush()}}
+ if(ev.k==='mk'||ev.k==='q'){Q.push({t:ev.t,q:dayOf(ev.q)+'-'+ev.q,judge:ev.k==='mk'?LBL[ev.m]:(ev.on?'？':'？を外した'),text:(ev.k==='q'?(ev.on?'【？】':'【？を外した】'):'')+qlab(ev.q)+'（'+fmt(ev.t)+'）'});sv(QK,Q);flush()}}
 let busy=false;
 async function flush(){if(busy||!Q.length||!student)return;busy=true;const batch=Q.slice();
  try{const r=await fetch(ENDPOINT,{method:'POST',body:JSON.stringify({sid,student,page:location.pathname,ua:navigator.userAgent.slice(0,150),answers:batch})});
@@ -415,7 +415,12 @@ async function flush(){if(busy||!Q.length||!student)return;busy=true;const batch
  busy=false;if(Q.length&&err.hidden)flush()}
 function press(q,m){if(m==='q')add({k:'q',q,on:!qOn(q)});else add({k:'mk',q,m})}
 $$('#fk details.fans').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)add({k:'open',q:d.dataset.q})}));
-render();flush();
+function pull(){if(!student)return;fetch(ENDPOINT+'?id='+encodeURIComponent(student)+'&page='+encodeURIComponent(location.pathname)).then(r=>r.json()).then(j=>{if(!j||!j.ok||!Array.isArray(j.rows))return;
+ const pend=new Set(Q.map(x=>x.t)),M={'○':'o','△':'s','×':'x'};const keep=EV.filter(e=>!(e.k==='mk'||e.k==='q')||pend.has(e.t));const srv=[];let prev=0;
+ j.rows.forEach(r=>{const t=Math.max(+r.t||0,prev+1);prev=t;const q=String(r.q||'').replace(/^[^-]*-/,'');if(!q)return;const jd=String(r.j||''),a=String(r.a||'');
+  if(M[jd])srv.push({k:'mk',q,m:M[jd],t});else if(jd==='？を外した'||a.indexOf('【？を外した】')===0)srv.push({k:'q',q,on:false,t});else srv.push({k:'q',q,on:true,t})});
+ EV=[...keep,...srv].sort((x,y)=>x.t-y.t);sv(KEY,EV);render()}).catch(()=>{})}
+render();flush();pull();
 })();
 </script>
 <script>(()=>{
