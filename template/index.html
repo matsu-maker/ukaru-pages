@@ -427,7 +427,7 @@ function render(){
   if(qOn(q))chip(h,'？ 分からない','chip',qEv(q),'q','q');
   tr.forEach(x=>chip(h,'授業 '+LBL[x.m]+' '+fmt(x.t),'chip t',x.rs,'tmk'));
   const w=$('#fk .fwarn[data-q="'+q+'"]');if(w)w.hidden=true});
- $$('#fk .frst').forEach(rs=>{if(rs.firstChild)return;const b=document.createElement('button');b.type='button';b.textContent='リセットして解き直す';b.addEventListener('click',()=>askReset(rs));rs.appendChild(b)})}
+ $$('#fk .frst').forEach(rs=>{if(rs.firstChild)return;return})}
 function askReset(rs){rs.textContent='';const t=document.createElement('span');t.className='cf';t.textContent='○△×の色を消して新しく解き直します。これまでの記録は消えずに残ります';
  const y=document.createElement('button');y.type='button';y.textContent='リセットする';const n=document.createElement('button');n.type='button';n.textContent='やめる';
  const back=()=>{rs.textContent='';render()};y.addEventListener('click',()=>{add({k:'reset',d:rs.dataset.d});back()});n.addEventListener('click',back);rs.append(t,y,n)}
