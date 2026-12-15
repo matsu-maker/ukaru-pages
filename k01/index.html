@@ -628,7 +628,7 @@ if(P0.has('view')){document.body.classList.add('ukview');const n=document.create
 {const h=document.querySelector('#fk>h1');if(h)h.textContent='毎日の課題';document.title='毎日の課題';W.classList.remove('ftodo');W.classList.add('kdplain')}
 const P=new URLSearchParams(location.search);
 const student=(P.get('id')||'').slice(0,40);
-const td=(()=>{const s=P.get('today');const d=s?new Date(s+'T00:00:00'):new Date(Date.now()-3*3600e3);d.setHours(0,0,0,0);return d})();
+const td=(()=>{const s=P.get('today');const d=s?new Date(s+'T00:00:00'):new Date(Date.now()-2*3600e3);d.setHours(0,0,0,0);return d})();
 const wk=['日','月','火','水','木','金','土'];
 const toD=(m,d)=>{let x=new Date(td.getFullYear(),m-1,d);const df=(x-td)/864e5;if(df>180)x.setFullYear(x.getFullYear()-1);if(df<-180)x.setFullYear(x.getFullYear()+1);return x};
 const lab=d=>(d.getMonth()+1)+'/'+d.getDate()+'（'+wk[d.getDay()]+'）';
