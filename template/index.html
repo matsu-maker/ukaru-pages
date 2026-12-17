@@ -530,7 +530,7 @@ body{background:#f6f7f9}#fk>h1{font-size:24px}
 #fk .tdy .cb{flex:none;width:30px;height:30px;border-radius:6px;border:2px solid #8a94a6;background:#fff;font-size:19px;line-height:26px;text-align:center;font-weight:700;color:#2b8a3e;padding:0;cursor:pointer}#fk .tdy li.rest .cb{visibility:hidden}
 #fk .tdy .bd{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 #fk .tdy .tt{font-weight:700;font-size:16.5px}
-#fk .tdy .sj{font-size:12px;font-weight:700;border-radius:4px;padding:0 6px;margin-right:6px;color:#fff;vertical-align:1px;background:#5d6676}
+#fk .tdy .sj{display:inline-block;font-size:1em!important;font-weight:700;line-height:1.5;padding:2px 12px!important;border-radius:6px!important;margin-right:10px!important;vertical-align:0!important;color:#fff;background:#5d6676}
 #fk .tdy .sj.c{background:#c2386f}#fk .tdy .sj.b{background:#2b8a3e}#fk .tdy .sj.m{background:#b36b00}#fk .tdy .sj.e{background:#2457c5}
 #fk .tdy .ds{font-size:14.5px;color:#5d6676}
 #fk .tdy .ds b{color:#1d2330}
@@ -610,7 +610,7 @@ T.forEach(x=>tdBind(x.li,(x.d?(x.d.getMonth()+1)+'/'+x.d.getDate():x.el.dataset.
 const YK='ukr-yobi2-'+(student||'none');let Y={};try{Y=JSON.parse(localStorage.getItem(YK)||'{}')}catch(e){}
 const ysum=()=>{let p=0,c=0;Object.values(Y).forEach(v=>{p+=+v.p||0;c+=+v.c||0});return [p,c]};
 function yli(key){const li=document.createElement('li');li.className='tli yk';
- li.innerHTML='<button type="button" class="cb"></button><div class="bd"><span class="tt"><span class="sj">予備校</span>予備校の復習（物理・化学）</span><span class="ds"></span><span class="ykin"><label>物理 <input type="number" min="0" max="99" inputmode="numeric" data-s="p"> 問</label><label>化学 <input type="number" min="0" max="99" inputmode="numeric" data-s="c"> 問</label></span></div>';
+ li.innerHTML='<button type="button" class="cb"></button><div class="bd"><span class="tt"><span class="sj">予備校</span>復習（物理・化学）</span><span class="ds"></span><span class="ykin"><label>物理 <input type="number" min="0" max="99" inputmode="numeric" data-s="p"> 問</label><label>化学 <input type="number" min="0" max="99" inputmode="numeric" data-s="c"> 問</label></span></div>';
  const v=Y[key]||{};li.querySelectorAll('input').forEach(i=>{if(v[i.dataset.s]!=null&&v[i.dataset.s]!=='')i.value=v[i.dataset.s];
   i.addEventListener('change',()=>{const o=Y[key]||{};o[i.dataset.s]=i.value===''?'':Math.max(0,Math.min(99,parseInt(i.value,10)||0));o.t=Date.now();Y[key]=o;try{localStorage.setItem(YK,JSON.stringify(Y))}catch(e){}
    upd();clearTimeout(li.yt);li.yt=setTimeout(()=>{if(window.__ukrSend)window.__ukrSend('yobi-'+key,'物理'+(o.p||0)+'問・化学'+(o.c||0)+'問','予備校の復習 '+key+'｜物理'+(o.p||0)+'問・化学'+(o.c||0)+'問')},1500)})});
