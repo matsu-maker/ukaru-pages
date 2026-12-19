@@ -867,21 +867,21 @@ function show(){cur.forEach(x=>{const on=!!SEL&&x.key===SEL.key;x.btn.setAttribu
 const mins=s=>{const m=String(s||'').match(/(\d+)(?:〜(\d+))?分/);return m?[+m[1],+(m[2]||m[1])]:[0,0]};
 if(!cur.length){dys.hidden=true}
 /* 状態を数えて表示 */
-function cnt(x){const fqs=[...x.el.querySelectorAll('.fq')].filter(f=>f.querySelector('.mk'));const c={n:0,x:0,s:0,q:0,o:0};fqs.forEach(f=>{const k=qst(f);c[k]++;f.classList.toggle('kdok',k==='o')});c.N=fqs.length;c.did=c.N-c.n;return c}
+/* 2026-12-20 あとの日の課題に解き直し（同じ問いの鍵＋r）として入れた問いは、未完了に残さない */const redo=f=>{const m=f.querySelector('.mk[data-q]');if(!m)return false;const q=m.dataset.q;return !!document.querySelector('.mk[data-q="'+q+'r"]')||!!document.querySelector('[data-q$="-'+q+'r"]')};function cnt(x,sk){const fqs=[...x.el.querySelectorAll('.fq')].filter(f=>f.querySelector('.mk'));const c={n:0,x:0,s:0,q:0,o:0};fqs.forEach(f=>{let k=qst(f);f.classList.toggle('kdok',k==='o');if(sk&&k!=='o'&&redo(f))k='o';c[k]++});c.N=fqs.length;c.did=c.N-c.n;return c}
 function setLi(x,c,rest){if(x.osa){const n=window.__ukrRest||0;const done=ON(x.li.tdkey)||(n===0&&past.length>0);x.li.classList.toggle('dn',done);x.li.querySelector('.cb').textContent=done?'✓':'';x.li.querySelector('.ds').textContent=(x.min?x.min+'｜':'')+'下の「未完了の課題」を解き直す｜残り '+n+'問';x.li.querySelector('.rs').hidden=true;x.li.querySelector('.tdfk').hidden=true;if(!x.li.querySelector('.gun')){const g=document.createElement('button');g.type='button';g.className='gun';g.textContent='未完了の課題を開く';g.addEventListener('click',()=>{const b=hist.querySelector('.hsw button[data-p="un"]');if(b)b.click();hist.scrollIntoView({behavior:'smooth',block:'start'})});x.li.querySelector('.bd').appendChild(g)}return done}
 const done=rest?false:(ON(x.li.tdkey)||(x.osa?(c.N>0&&c.o===c.N):(c.N>0&&c.did===c.N)));x.li.classList.toggle('dn',!rest&&done);x.li.classList.toggle('rest',!!rest);x.li.querySelector('.cb').textContent=(!rest&&done)?'✓':'';
  const ds=x.li.querySelector('.ds');ds.innerHTML='';ds.append((x.min?x.min+'｜':'')+'付けた ');const b=document.createElement('b');b.textContent=c.did+'/'+c.N;ds.append(b,'・○ '+c.o);
  const rs=x.li.querySelector('.rs');rs.hidden=!rest;if(rest)rs.textContent='まだ '+c.n+'・× '+c.x+'・△ '+c.s+'・？ '+c.q;
  const sm=x.li.querySelector('.tdfk>summary');sm.textContent='問いを開く（'+(rest?(c.N-c.o):c.N)+'問）';
  x.li.querySelector('.tt .dt').textContent=(rest&&x.d?(x.d.getMonth()+1)+'/'+x.d.getDate()+' ':'');x.li.querySelector('.tt').lastChild.textContent=x.title+(rest?' の残り '+(c.N-c.o)+'問':'');return done}
-function upd(){window.__ukrRest=past.filter(x=>!x.osa).reduce((s,x)=>{const c=cnt(x);return s+(c.N>0&&c.o===c.N?0:(c.N-c.o))},0);
+function upd(){window.__ukrRest=past.filter(x=>!x.osa).reduce((s,x)=>{const c=cnt(x,1);return s+(c.N>0&&c.o===c.N?0:(c.N-c.o))},0);
  cur.forEach(x=>{const c=cnt(x);x.done=setLi(x,c,false);const k=x.d?(x.d.getMonth()+1)+'/'+x.d.getDate():'';const y=Ys[k];let all=x.done;
   if(y){const v=Y[k]||{},n=(+v.p||0)+(+v.c||0),[sp,sc]=ysum();const yd=n>=10||ON(y.tdkey);y.classList.toggle('dn',yd);y.querySelector('.cb').textContent=yd?'✓':'';
    y.querySelector('.ds').innerHTML='';y.querySelector('.ds').append('1日10問が目安｜この日 ',Object.assign(document.createElement('b'),{textContent:n+'問'}),'｜今週 物理 '+sp+'/30・化学 '+sc+'/30');all=all&&yd}
   x.all=all;x.yd=y?y.classList.contains('dn'):null});
  const GK={};cur.forEach(x=>{(GK[x.key]=GK[x.key]||[]).push(x)});Object.values(GK).forEach(xs=>{const al=xs.every(x=>x.done)&&xs.every(x=>x.yd!==false);xs[0].btn.classList.toggle('alld',al)});
  if(SEL){const xs=GK[SEL.key]||[SEL];let lo=0,hi=0,nd=0,nn=0;xs.forEach(x=>{const [a,b]=mins(x.min);lo+=a;hi+=b;nd+=x.done?1:0;nn+=1});const y0=xs.find(x=>x.yd!==null);if(y0){nn+=1;nd+=y0.yd?1:0}d1s.textContent=SEL.key+' にやること　済み '+nd+'/'+nn+'｜目安 合計'+(lo===hi?lo:lo+'〜'+hi)+'分'}
- let nr=0;const rec=[];past.forEach(x=>{const c=cnt(x);const ok=x.osa?ON(x.li.tdkey):(c.N>0&&c.o===c.N);
+ let nr=0;const rec=[];past.forEach(x=>{const c=cnt(x,1);const ok=x.osa?ON(x.li.tdkey):(c.N>0&&c.o===c.N);
   if(ok||x.osa){setLi(x,c,false);if(x.li.parentNode!==hold)hold.appendChild(x.li)}else{setLi(x,c,true);if(x.li.parentNode!==u2)u2.appendChild(x.li);nr++}
   const k=x.d?(x.d.getMonth()+1)+'/'+x.d.getDate():'';rec.push({x,c,k})});
  u2.hidden=!nr;hn.hidden=!!nr;
