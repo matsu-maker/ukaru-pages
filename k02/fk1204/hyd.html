@@ -1,0 +1,51 @@
+<style>:host{--bg:#f6f7f5;--paper:#fff;--fg:#1d2329;--mu:#5d6670;--line:#d5dad6;--ac:#1f6f5c;--acbg:#e3f0eb;--bl:#2457c5;--blbg:#e9effc;--rd:#c0392b;--rdbg:#fbeceb;--am:#9a6400;--ambg:#fbf1dc}
+@media (prefers-color-scheme:dark){:host{--bg:#14181b;--paper:#1b2024;--fg:#e7ebe8;--mu:#9aa4ad;--line:#333b40;--ac:#6cc4a8;--acbg:#1f3a31;--bl:#7ea4ff;--blbg:#1d2a45;--rd:#ff8a80;--rdbg:#3a2020;--am:#f0b84f;--ambg:#3a2e16}}
+.sbody{color:var(--fg);font-size:17px;line-height:1.8}
+.nw{display:flex;flex-direction:column;gap:22px}
+.nw section{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.nw h2{font-family:"Zen Kaku Gothic New",sans-serif;font-size:1.25rem;margin:0;color:var(--ac)}
+.nw h3{font-size:1.05rem;margin:4px 0 0}
+.nw p{margin:0}
+.rule{background:var(--acbg);border-left:5px solid var(--ac);border-radius:8px;padding:10px 14px;font-size:1.05rem}
+.rule b{color:var(--ac)}
+.note{color:var(--mu);font-size:.92rem}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;font-size:.95rem;width:100%;min-width:660px}
+td:nth-child(-n+4){white-space:nowrap}td:last-child{min-width:16em}
+th,td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{color:var(--mu);font-weight:400;font-size:.85rem;white-space:nowrap}
+td.g{font-weight:700;white-space:nowrap}
+tr.hd td{background:var(--bg);font-weight:700;color:var(--mu);font-size:.9rem}
+.eq{font-size:.9rem;color:var(--mu)}
+.tg{display:inline-block;font-size:.8rem;font-weight:700;border-radius:999px;padding:0 9px;white-space:nowrap}
+.tg.n{background:var(--acbg);color:var(--ac)}.tg.a{background:var(--rdbg);color:var(--rd)}.tg.b{background:var(--blbg);color:var(--bl)}
+.ex{border:1px solid var(--line);border-radius:8px;padding:10px 14px;display:flex;flex-direction:column;gap:4px}
+.ex.warn{border-color:var(--am);background:var(--ambg)}
+.ex .t{font-weight:700}
+.qa{display:flex;flex-direction:column;gap:8px}
+.qa details{border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.qa summary{cursor:pointer;padding:9px 12px;font-weight:700;display:flex;gap:10px}
+.qa summary .qn{color:var(--ac);flex:none}
+.qa .a{padding:0 14px 12px;display:flex;flex-direction:column;gap:6px}
+.qa .ans{font-weight:700;color:var(--bl)}
+figure{margin:0;text-align:center}
+figure svg{width:100%;max-width:440px;height:auto}
+figcaption{font-size:.9rem;color:var(--mu)}
+.cnt{font-weight:700;color:var(--rd)}
+summary:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+
+section.qas{padding:0;border-color:var(--ac)}
+details.qaw>summary{cursor:pointer;padding:14px 18px;list-style:none;display:flex;align-items:center;gap:8px}
+details.qaw>summary::-webkit-details-marker{display:none}
+details.qaw>summary::before{content:"▶";font-size:.8em;color:var(--ac)}
+details.qaw[open]>summary::before{content:"▼"}
+details.qaw>.qa{padding:0 18px 16px}
+</style><div class="sbody"><div class="nw"><section>
+<p class="rule"><b>常温の水と反応する金属（Li・K・Ba・Sr・Ca・Na）の水酸化物は、水に溶けて OH⁻ をすべて出す＝強塩基。</b><br>Mg から右の金属の水酸化物は水に溶けにくく、弱塩基。</p>
+<div class="tw"><table><thead><tr><th>分かれ方</th><th>水酸化物</th><th>理由・注意</th></tr></thead><tbody>
+<tr><td class="g">強塩基</td><td>LiOH・KOH・NaOH・Ca(OH)₂・Sr(OH)₂・Ba(OH)₂</td><td>陽イオンになりやすい金属。Ca(OH)₂ は少し溶けにくいが、溶けた分はすべて電離するので強塩基</td></tr>
+<tr><td class="g">弱塩基</td><td>Mg(OH)₂・Fe(OH)₂・Fe(OH)₃・Cu(OH)₂ など</td><td>水に溶けにくい。Mg は熱水とやっと反応する境目</td></tr>
+<tr><td class="g">両性</td><td>Al(OH)₃・Zn(OH)₂・Sn(OH)₂・Pb(OH)₂</td><td>酸にも強塩基にも溶ける（語呂「ああすんなり」）。例：Al(OH)₃ ＋ OH⁻ → [Al(OH)₄]⁻</td></tr>
+</tbody></table></div>
+<div class="ex warn"><p class="t">ひっかけ：Mg は 2 族だが、Mg(OH)₂ は弱塩基</p><p>2 族で水酸化物が強塩基なのは Ca・Sr・Ba。Mg(OH)₂ は水に溶けにくく、水溶液は強塩基性を示さない。</p></div>
+</section></div></div>

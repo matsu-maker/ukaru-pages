@@ -1,0 +1,65 @@
+<style>:host{--bg:#f6f7f5;--paper:#fff;--fg:#1d2329;--mu:#5d6670;--line:#d5dad6;--ac:#1f6f5c;--acbg:#e3f0eb;--bl:#2457c5;--blbg:#e9effc;--rd:#c0392b;--rdbg:#fbeceb;--am:#9a6400;--ambg:#fbf1dc}
+@media (prefers-color-scheme:dark){:host{--bg:#14181b;--paper:#1b2024;--fg:#e7ebe8;--mu:#9aa4ad;--line:#333b40;--ac:#6cc4a8;--acbg:#1f3a31;--bl:#7ea4ff;--blbg:#1d2a45;--rd:#ff8a80;--rdbg:#3a2020;--am:#f0b84f;--ambg:#3a2e16}}
+.sbody{color:var(--fg);font-size:17px;line-height:1.8}
+.nw{display:flex;flex-direction:column;gap:22px}
+.nw section{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.nw h2{font-family:"Zen Kaku Gothic New",sans-serif;font-size:1.25rem;margin:0;color:var(--ac)}
+.nw h3{font-size:1.05rem;margin:4px 0 0}
+.nw p{margin:0}
+.rule{background:var(--acbg);border-left:5px solid var(--ac);border-radius:8px;padding:10px 14px;font-size:1.05rem}
+.rule b{color:var(--ac)}
+.note{color:var(--mu);font-size:.92rem}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;font-size:.95rem;width:100%;min-width:660px}
+td:nth-child(-n+4){white-space:nowrap}td:last-child{min-width:16em}
+th,td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{color:var(--mu);font-weight:400;font-size:.85rem;white-space:nowrap}
+td.g{font-weight:700;white-space:nowrap}
+tr.hd td{background:var(--bg);font-weight:700;color:var(--mu);font-size:.9rem}
+.eq{font-size:.9rem;color:var(--mu)}
+.tg{display:inline-block;font-size:.8rem;font-weight:700;border-radius:999px;padding:0 9px;white-space:nowrap}
+.tg.n{background:var(--acbg);color:var(--ac)}.tg.a{background:var(--rdbg);color:var(--rd)}.tg.b{background:var(--blbg);color:var(--bl)}
+.ex{border:1px solid var(--line);border-radius:8px;padding:10px 14px;display:flex;flex-direction:column;gap:4px}
+.ex.warn{border-color:var(--am);background:var(--ambg)}
+.ex .t{font-weight:700}
+.qa{display:flex;flex-direction:column;gap:8px}
+.qa details{border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.qa summary{cursor:pointer;padding:9px 12px;font-weight:700;display:flex;gap:10px}
+.qa summary .qn{color:var(--ac);flex:none}
+.qa .a{padding:0 14px 12px;display:flex;flex-direction:column;gap:6px}
+.qa .ans{font-weight:700;color:var(--bl)}
+figure{margin:0;text-align:center}
+figure svg{width:100%;max-width:440px;height:auto}
+figcaption{font-size:.9rem;color:var(--mu)}
+.cnt{font-weight:700;color:var(--rd)}
+summary:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+
+section.qas{padding:0;border-color:var(--ac)}
+details.qaw>summary{cursor:pointer;padding:14px 18px;list-style:none;display:flex;align-items:center;gap:8px}
+details.qaw>summary::-webkit-details-marker{display:none}
+details.qaw>summary::before{content:"▶";font-size:.8em;color:var(--ac)}
+details.qaw[open]>summary::before{content:"▼"}
+details.qaw>.qa{padding:0 18px 16px}
+</style><div class="sbody"><div class="nw"><section>
+<div class="ex"><p class="t">水上置換か？ 見分ける順</p><p>① <b>同じ原子どうし<sup>＊</sup></b>（H₂・O₂・N₂）→ 電気陰性度の差が 0 で無極性 → 水に溶けにくい → 水上置換</p><p>② <b>C と H だけ</b>（CH₄・C₂H₄・C₂H₂）→ C 2.6・H 2.2 で差が小さく無極性（油と同じ）→ 水上置換</p><p>③ <b>例外として覚える</b>：CO・NO は違う原子どうしだが水と反応しない → 水上置換</p><p>④ <b>＊例外</b>：Cl₂ は同じ原子どうしだが、Cl の電気陰性度が大きく（3.2）電子を奪う力（酸化力）が強いので、水と反応して溶ける（Cl₂ ＋ H₂O ⇄ HCl ＋ HClO）→ 水上置換は使えない</p></div><p class="rule">それ以外（酸性・塩基性の気体）は水に溶ける。空気（平均の分子量 約 29）と重さを比べて、<b>重い → 下方置換、軽い → 上方置換</b>（軽いのは NH₃ だけ）。</p><div class="tw"><table><thead><tr><th>気体</th><th>性質</th><th>分子量</th><th>捕集</th><th>つくり方の例</th></tr></thead><tbody>
+<tr class="hd"><td colspan="5">水上置換（中性・水に溶けにくい）</td></tr>
+<tr><td class="g">H₂</td><td><span class="tg n">中性</span></td><td>2</td><td>水上</td><td class="eq">Zn ＋ H₂SO₄ → ZnSO₄ ＋ H₂</td></tr>
+<tr><td class="g">O₂</td><td><span class="tg n">中性</span></td><td>32</td><td>水上</td><td class="eq">2H₂O₂ → 2H₂O ＋ O₂（MnO₂ が触媒）</td></tr>
+<tr><td class="g">N₂</td><td><span class="tg n">中性</span></td><td>28</td><td>水上</td><td class="eq">NH₄NO₂ → N₂ ＋ 2H₂O（加熱）</td></tr>
+<tr><td class="g">NO</td><td><span class="tg n">中性</span></td><td>30</td><td>水上</td><td class="eq">3Cu ＋ 8HNO₃（希硝酸）→ 3Cu(NO₃)₂ ＋ 2NO ＋ 4H₂O</td></tr>
+<tr><td class="g">CO</td><td><span class="tg n">中性</span></td><td>28</td><td>水上</td><td class="eq">HCOOH → CO ＋ H₂O（濃硫酸・加熱）</td></tr>
+<tr><td class="g">CH₄</td><td><span class="tg n">中性</span></td><td>16</td><td>水上</td><td class="eq">CH₃COONa ＋ NaOH → CH₄ ＋ Na₂CO₃（加熱）</td></tr>
+<tr><td class="g">C₂H₄</td><td><span class="tg n">中性</span></td><td>28</td><td>水上</td><td class="eq">C₂H₅OH → C₂H₄ ＋ H₂O（濃硫酸・160〜170℃）</td></tr>
+<tr><td class="g">C₂H₂</td><td><span class="tg n">中性</span></td><td>26</td><td>水上</td><td class="eq">CaC₂ ＋ 2H₂O → Ca(OH)₂ ＋ C₂H₂</td></tr>
+<tr class="hd"><td colspan="5">下方置換（酸性・水に溶ける・空気より重い）</td></tr>
+<tr><td class="g">CO₂</td><td><span class="tg a">酸性</span></td><td>44</td><td>下方</td><td class="eq">CaCO₃ ＋ 2HCl → CaCl₂ ＋ H₂O ＋ CO₂</td></tr>
+<tr><td class="g">SO₂</td><td><span class="tg a">酸性</span></td><td>64</td><td>下方</td><td class="eq">Cu ＋ 2H₂SO₄（熱濃硫酸）→ CuSO₄ ＋ SO₂ ＋ 2H₂O</td></tr>
+<tr><td class="g">NO₂</td><td><span class="tg a">酸性</span></td><td>46</td><td>下方</td><td class="eq">Cu ＋ 4HNO₃（濃硝酸）→ Cu(NO₃)₂ ＋ 2NO₂ ＋ 2H₂O</td></tr>
+<tr><td class="g">HCl</td><td><span class="tg a">酸性</span></td><td>36.5</td><td>下方</td><td class="eq">NaCl ＋ H₂SO₄（濃硫酸）→ NaHSO₄ ＋ HCl（加熱）</td></tr>
+<tr><td class="g">H₂S</td><td><span class="tg a">酸性</span></td><td>34</td><td>下方</td><td class="eq">FeS ＋ H₂SO₄ → FeSO₄ ＋ H₂S</td></tr>
+<tr><td class="g">Cl₂</td><td><span class="tg a">酸性</span></td><td>71</td><td>下方</td><td class="eq">MnO₂ ＋ 4HCl → MnCl₂ ＋ Cl₂ ＋ 2H₂O（加熱）</td></tr>
+<tr class="hd"><td colspan="5">上方置換（塩基性・水に溶ける・空気より軽い）</td></tr>
+<tr><td class="g">NH₃</td><td><span class="tg b">塩基性</span></td><td>17</td><td>上方</td><td class="eq">2NH₄Cl ＋ Ca(OH)₂ → CaCl₂ ＋ 2H₂O ＋ 2NH₃（加熱）</td></tr>
+</tbody></table></div>
+<p class="note">CO₂ は水に少し溶けるだけなので、水上置換で集めることもある。</p>
+</section></div></div>
