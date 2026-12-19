@@ -272,6 +272,25 @@ body.ns-on .subjs,body.ns-on .toc,body.ns-on #toc-bx,body.ns-on #toc-sb,body.ns-
 /* エラーが出たら画面の上に出す（原因を見つけるため） */
 (function(){const sh=m=>{let b=document.getElementById('ukerr');if(!b){b=document.createElement('p');b.id='ukerr';b.style.cssText='margin:8px;padding:8px 12px;border:2px solid #c4302b;border-radius:8px;background:#fdecea;color:#c4302b;font-size:14px;font-weight:700';(document.body||document.documentElement).prepend(b)}b.textContent='画面の読み込みでエラー：'+String(m).slice(0,200)};addEventListener('error',e=>sh(e.message+' '+(e.filename||'').split('/').pop()+':'+e.lineno));addEventListener('unhandledrejection',e=>sh(e.reason&&e.reason.message||e.reason))})();
 </script>
+<style id="nowhite">/* 白い文字を使わない：薄い背景＋濃い文字。選ばれたものは薄い青＋濃い青の枠＋太字（2026-12-20 標準ルール。手本 k02） */
+#fk .tdy .dys button[aria-pressed="true"]{background:#dde8fb!important;color:#10213f!important;border:2px solid #2457c5!important;font-weight:800!important}
+#fk .tdy .dys button .tg{background:#fff3b0!important;color:#3a2f00!important;border:1px solid #b08a00!important}
+#fk .tdy .sj{color:#1a2233!important;background:#e8eaef!important;box-shadow:inset 0 0 0 1.5px #5d6676}
+#fk .tdy .sj.c{background:#fbe3ee!important;box-shadow:inset 0 0 0 1.5px #c2386f}
+#fk .tdy .sj.b{background:#d6efe9!important;box-shadow:inset 0 0 0 1.5px #1f7a6d}
+#fk .tdy .sj.m{background:#fdebd0!important;box-shadow:inset 0 0 0 1.5px #b36b00}
+#fk .tdy .sj.e{background:#dde8fb!important;box-shadow:inset 0 0 0 1.5px #2457c5}
+span[style*="#a07800"]{color:#7a5c00!important}
+/* 文字の大きさ・太さ（Mtk k02 に合わせる 2026-12-20） */
+body{font-size:18px!important;font-weight:500}
+#fk .tdy .dys button{font-size:17.6px!important;padding:9px 18px!important}
+#fk .tdy .dys button .tg{font-size:14.5px!important}
+#fk .tdy details.door>summary{font-size:20px!important;padding:12px 8px!important}
+#fk .tdy details.door>summary .d1n{display:block;font-size:16px;font-weight:400;color:#4a5160;margin:2px 0 0 20px}
+#fk .tdy .tt{font-size:18.4px!important}
+#fk .tdy .ds{font-size:15px!important;font-weight:500;color:#4a5160!important}
+</style>
+
 </head>
 <body class="fk-on">
 <main>
@@ -617,7 +636,7 @@ function yli(key){const li=document.createElement('li');li.className='tli yk';
  li.key=key;tdBind(li,key+':yobi','予備校の復習 '+key);return li}
 /* 箱を作る */
 const box=document.createElement('section');box.className='tdy';
-box.innerHTML='<div class="dys" role="group" aria-label="日付"></div><details class="door tdd1" open><summary></summary><div class="in"><ul class="tdl"></ul></div></details><p class="nt">終わったら □ を押してください。問いのある課題は、全部の問いに ○△×／？ を付けると □ に自動で ✓ が入ります。予備校の復習は、合わせて10問を入れると ✓ が入ります。</p>';
+box.innerHTML='<div class="dys" role="group" aria-label="日付"></div><details class="door tdd1" open><summary></summary><div class="in"><ul class="tdl"></ul></div></details>';
 const hist=document.createElement('section');hist.className='tdy kdhist';
 hist.innerHTML='<div class="dys hsw" role="group" aria-label="記録"><button type="button" data-p="un" aria-pressed="true"></button><button type="button" data-p="past" aria-pressed="false"></button></div><div class="hp" data-p="un"><ul class="tdl"></ul><p class="nt hn">未完了の課題はありません。</p></div><div class="hp" data-p="past" hidden><div class="pl"></div></div><div class="hold" hidden></div>';
 const firstK=W.querySelector(':scope>.kdprog')||W.querySelector(':scope>details.kday');
