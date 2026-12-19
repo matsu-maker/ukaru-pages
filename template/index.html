@@ -646,7 +646,7 @@ const dys=box.querySelector('.dys'),u1=box.querySelector('.tdd1 ul'),d1s=box.que
 const cur=T.filter(x=>!x.past),past=T.filter(x=>x.past);
 const Ys={};cur.forEach(x=>{if(x.d&&!x.osa){const k=(x.d.getMonth()+1)+'/'+x.d.getDate();Ys[k]=yli(k)}});
 let SEL=cur[0]||null;
-cur.forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x.d?lab(x.d):x.dl0;if(x.today){const g=document.createElement('span');g.className='tg';g.textContent='今日';b.appendChild(g)}
+cur.forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x.d?lab(x.d):x.dl0;
  b.addEventListener('click',()=>{SEL=x;show()});x.btn=b;dys.appendChild(b)});
 cur.forEach(x=>{u1.appendChild(x.li);const k=x.d?(x.d.getMonth()+1)+'/'+x.d.getDate():'';if(Ys[k])u1.appendChild(Ys[k]);x.yk=Ys[k]});
 function show(){cur.forEach(x=>{const on=x===SEL;x.btn.setAttribute('aria-pressed',on);x.li.hidden=!on;if(x.yk)x.yk.hidden=!on});if(!SEL){box.querySelector('.tdd1').hidden=true;return}
