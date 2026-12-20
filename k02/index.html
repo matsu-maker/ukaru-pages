@@ -574,6 +574,11 @@ h1{font-size:18px;margin:0}
 .chip{background:var(--bubble);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700;white-space:nowrap}
 .chip b{font-size:18px;font-variant-numeric:tabular-nums;color:var(--hb);margin:0 2px}
 .chip.today{background:var(--hb);color:#fff}
+.chips{flex-wrap:nowrap;gap:2px;justify-content:center}
+.chips .chip{padding:2px 5px;font-size:10.5px}
+.chips .chip b{font-size:14px;margin:0 1px}
+.oth{margin:4px 0 6px;font-size:12px}.oth summary{cursor:pointer;text-align:center;color:var(--sub,#5a5a5a)}
+#othl{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:5px}
 .tag{font-size:11px;letter-spacing:.08em;color:var(--muted);margin:0 0 4px;text-align:center}
 
 /* 下の課題見本 */
@@ -587,7 +592,7 @@ h1{font-size:18px;margin:0}
 @keyframes flt{0%,100%{transform:translateY(2px) scale(.9)}50%{transform:translateY(-8px) scale(1.1)}}
 @media (prefers-reduced-motion:reduce){.pal svg,.pal .arm,.pal.pop svg,.pal.sleep svg,.pal.sleep .z,.pal .sp,.heart{animation:none}}
 </style>
-<details class="fold" id="fold" open><summary>応援団（タップで閉じる・開く）</summary><section class="squad" id="squad" aria-label="試験の応援"><p class="tag" id="tag"></p><div class="chips" id="chips"></div><div class="stage" id="stage"></div><p class="say" id="say" aria-live="polite"></p></section></details>`;
+<details class="fold" id="fold" open><summary>応援団（タップで閉じる・開く）</summary><section class="squad" id="squad" aria-label="試験の応援"><p class="tag" id="tag"></p><div class="chips" id="chips"></div><details class="oth" id="oth" hidden><summary>ほかの試験日（タップで開く）</summary><div id="othl"></div></details><div class="stage" id="stage"></div><p class="say" id="say" aria-live="polite"></p></section></details>`;
 var $=function(id){return sh.getElementById(id)||document.createElement('div');};
 (function(){var f=sh.getElementById('fold');if(!f)return;try{if(localStorage.getItem('ouen-fold')==='0')f.open=false;}catch(e){}f.addEventListener('toggle',function(){try{localStorage.setItem('ouen-fold',f.open?'1':'0');}catch(e){}});})();
 function th(){var t=document.documentElement.getAttribute("data-theme");var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);host.classList.toggle("dk",d);}
@@ -595,14 +600,14 @@ th(); try{new MutationObserver(th).observe(document.documentElement,{attributes:
 
 /* 本番の設定：生徒ごとの試験（日本時間の日付）。この生徒（Mtk）の分 */
 var CONFIG={ hideAfterHour:18, exams:[
-  {name:'共通テスト',date:'2027-01-16'},
-  {name:'帝京大学',date:'2027-01-21'},
-  {name:'近畿大学',date:'2027-01-31'},
-  {name:'川崎医科大学',date:'2027-02-01'},
-  {name:'福岡大学',date:'2027-02-02'},
-  {name:'兵庫医科大学',date:'2027-02-04'},
-  {name:'杏林大学',date:'2027-02-20'},
-  {name:'香川大学',date:'2027-02-25'}
+  /* main:true は上の1行に並べる（生徒用は4つに絞る）。ほかは「ほかの試験日」に出す */
+  {name:'共通テスト',short:'共テ',date:'2027-01-16',main:true},
+  {name:'帝京大学',short:'帝京',date:'2027-01-21',main:true},
+  {name:'近畿大学',short:'近畿',date:'2027-01-31',main:true},
+  {name:'川崎医科大学',short:'川崎医科',date:'2027-02-01'},
+  {name:'福岡大学',short:'福岡',date:'2027-02-02'},
+  {name:'兵庫医科大学',short:'兵庫医科',date:'2027-02-04'},
+  {name:'香川大学',short:'香川',date:'2027-02-25',main:true}
 ]};
 function jstDate(now){return new Date(now.getTime()+9*3600*1000).toISOString().slice(0,10);}
 function daysTo(date,today){return Math.round((new Date(date+'T00:00:00Z')-new Date(today+'T00:00:00Z'))/86400000);}
@@ -617,13 +622,19 @@ function phaseNow(today,hour){
   return 'normal';
 }
 function chips(today,hour){
-  var el=$('chips'); el.innerHTML='';
+  var el=$('chips'); el.innerHTML='';var ol=$('othl'); ol.innerHTML='';
   CONFIG.exams.forEach(function(e){
     var d=daysTo(e.date,today); if(d<0||(d===0&&hour>=CONFIG.hideAfterHour)) return;
     var c=document.createElement('span'); c.className='chip'+(d===0?' today':'');
-    c.innerHTML=d===0?e.name+'は今日！':e.name+'まで<b>'+d+'</b>日';
-    el.appendChild(c);
+    if(e.main){
+      c.innerHTML=d===0?e.short+'は今日！':e.short+'まで<b>'+d+'</b>日';
+      el.appendChild(c);
+    } else {
+      c.innerHTML=d===0?e.name+'は今日！':e.name+'まで<b>'+d+'</b>日';
+      ol.appendChild(c);
+    }
   });
+  $('oth').hidden=!ol.children.length;
 }
 
 var TEXT={
