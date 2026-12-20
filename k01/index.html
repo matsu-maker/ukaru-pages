@@ -499,7 +499,8 @@ th(); try{new MutationObserver(th).observe(document.documentElement,{attributes:
 /* 本番の設定：生徒ごとの試験（日本時間の日付）。この見本は mys を例にしている */
 var CONFIG={ hideAfterHour:18, exams:[
   {name:'共通テスト',date:'2027-01-16'},
-  {name:'神戸大学',date:'2027-02-25'}
+  {name:'神戸大学',date:'2027-02-25'},
+  {name:'広島大学（後期）',date:'2027-03-12'}
 ]};
 function jstDate(now){return new Date(now.getTime()+9*3600*1000).toISOString().slice(0,10);}
 function daysTo(date,today){return Math.round((new Date(date+'T00:00:00Z')-new Date(today+'T00:00:00Z'))/86400000);}
