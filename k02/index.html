@@ -595,6 +595,13 @@ h1{font-size:18px;margin:0}
 <details class="fold" id="fold" open><summary>応援団（タップで閉じる・開く）</summary><section class="squad" id="squad" aria-label="試験の応援"><p class="tag" id="tag"></p><div class="chips" id="chips"></div><details class="oth" id="oth" hidden><summary>ほかの試験日（タップで開く）</summary><div id="othl"></div></details><div class="stage" id="stage"></div><p class="say" id="say" aria-live="polite"></p></section></details>`;
 var $=function(id){return sh.getElementById(id)||document.createElement('div');};
 (function(){var f=sh.getElementById('fold');if(!f)return;try{if(localStorage.getItem('ouen-fold')==='0')f.open=false;}catch(e){}f.addEventListener('toggle',function(){try{localStorage.setItem('ouen-fold',f.open?'1':'0');}catch(e){}});})();
+(function(){function lg(l){try{document.dispatchEvent(new CustomEvent('ouen-log',{detail:l}))}catch(e){}}
+var f=sh.getElementById('fold'),o=sh.getElementById('oth'),st=sh.getElementById('stage');if(!f)return;
+setTimeout(function(){lg('応援団:最初は'+(f.open?'開いている':'閉じている'));
+f.addEventListener('toggle',function(){lg('応援団:'+(f.open?'開いた':'閉じた'))});
+if(o)o.addEventListener('toggle',function(){lg('応援団:ほかの試験日を'+(o.open?'開いた':'閉じた'))});
+if(st)st.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.pal'))lg('応援団:キャラをタップ')});
+},800);})();
 function th(){var t=document.documentElement.getAttribute("data-theme");var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);host.classList.toggle("dk",d);}
 th(); try{new MutationObserver(th).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});matchMedia("(prefers-color-scheme: dark)").addEventListener("change",th);}catch(e){}
 
@@ -1751,6 +1758,7 @@ const send=(force)=>{if(!q.length)return;const n=Date.now();if(!force&&n-lastFlu
 const body=JSON.stringify({action:'log',student:sid,page:page,ua:navigator.userAgent.slice(0,100),ev:ev});
 try{if(force&&navigator.sendBeacon){navigator.sendBeacon(LOG_ENDPOINT,body)}else{fetch(LOG_ENDPOINT,{method:'POST',mode:'no-cors',body:body,keepalive:true}).catch(()=>{q=ev.concat(q).slice(-200)})}}catch(e){}};
 push('load',document.title);
+document.addEventListener('ouen-log',e=>{last=Date.now();push('tap',String(e.detail||''));send(false)});
 addEventListener('click',e=>{last=Date.now();push('tap',lab(e.target));send(false)},true);
 ['scroll','keydown','touchstart'].forEach(n=>addEventListener(n,()=>{last=Date.now()},{passive:true,capture:true}));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){last=Date.now();push('show','')}else{push('hide','');send(true)}});
