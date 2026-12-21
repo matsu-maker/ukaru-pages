@@ -1,4 +1,15 @@
-<!doctype html><html lang="ja" data-theme="light"><head><script>/* 記録の保存：claude.ai のデータベースの代わりに、端末とシート（Apps Script）へ保存する */
+<!doctype html><html lang="ja" data-theme="light"><head><script>
+/* 講師の印：講師の端末で一度だけ ?teacher=1 を付けて開くと、その端末に印が残る。印のある端末からの記録は生徒IDの代わりに teacher で送る（集計で外すため）。?teacher=0 で外す。生徒の端末では何も変わらない */
+(function(){var K='ukr-teacher',on=false;try{var u=new URL(location.href),p=u.searchParams.get('teacher');
+if(p==='1')localStorage.setItem(K,'1');else if(p==='0')localStorage.removeItem(K);
+if(p!==null){u.searchParams.delete('teacher');history.replaceState(history.state,'',u.pathname+u.search+u.hash)}
+on=localStorage.getItem(K)==='1'}catch(e){}
+window.__UKR_T=on;if(!on)return;
+var b=function(){if(!document.body||document.getElementById('ukr-tbadge'))return;var d=document.createElement('div');d.id='ukr-tbadge';d.textContent='講師モード';
+d.style.cssText='position:fixed;left:8px;bottom:8px;z-index:9999;padding:3px 10px;border-radius:999px;background:#1c1c1c;color:#fff;font-size:12px;font-weight:700;opacity:.75;pointer-events:none';document.body.appendChild(d)};
+if(document.body)b();else document.addEventListener('DOMContentLoaded',b)})();
+</script>
+<script>/* 記録の保存：claude.ai のデータベースの代わりに、端末とシート（Apps Script）へ保存する */
 (function(){
 const ENDPOINT='https://script.google.com/macros/s/AKfycbw1mDllruIoDLiRWzK3DgewY_N4GtqmPgJtXB6pFbB89STucUH7yaf1vykGNi29GWTT/exec';
 const P=new URLSearchParams(location.search);
@@ -21,7 +32,7 @@ function enqueue(f,k,v){queue=queue.filter(x=>!(x.f===f&&x.k===k));queue.push({f
 let busy=false,fails=0,timer=0;
 async function flush(){if(busy||!queue.length||!sid)return;busy=true;const batch=queue.slice();
  try{const answers=batch.map(x=>({t:x.t,q:x.f+'-'+x.k,judge:label(x.v),text:TAG+JSON.stringify({f:x.f,k:x.k,v:x.v})}));
-  const r=await fetch(ENDPOINT,{method:'POST',body:JSON.stringify({sid:newSid(),student:sid,page:location.pathname,ua:navigator.userAgent.slice(0,150),answers})});
+  const r=await fetch(ENDPOINT,{method:'POST',body:JSON.stringify({sid:newSid(),student:(window.__UKR_T?'teacher':sid),page:location.pathname,ua:navigator.userAgent.slice(0,150),answers})});
   const j=await r.json();if(!(j&&j.ok))throw new Error(String(j&&j.error));
   queue=queue.filter(x=>!batch.some(b=>b.f===x.f&&b.k===x.k&&b.t===x.t));sv(QS,queue);fails=0;warn(false)}
  catch(e){fails++;if(fails>=2)warn(true);clearTimeout(timer);timer=setTimeout(flush,Math.min(60000,5000*fails))}
@@ -1755,7 +1766,7 @@ let q=[],last=Date.now(),lastFlush=0;
 const push=(t,l)=>{q.push([Date.now(),t,String(l||'').slice(0,40)]);if(q.length>200)q.shift()};
 const lab=el=>{try{const t=el.closest('a,button,summary,[role=button],label,select,input,.q,li')||el;const tg=(t.tagName||'').toLowerCase();if(tg==='input'||tg==='textarea'||tg==='select')return 'input:'+(t.id||t.name||t.type||tg);return (t.getAttribute('aria-label')||t.innerText||t.id||t.className||tg).replace(/\s+/g,' ').trim().slice(0,40)}catch(e){return ''}};
 const send=(force)=>{if(!q.length)return;const n=Date.now();if(!force&&n-lastFlush<30000)return;lastFlush=n;const ev=q.splice(0,q.length);
-const body=JSON.stringify({action:'log',student:sid,page:page,ua:navigator.userAgent.slice(0,100),ev:ev});
+const body=JSON.stringify({action:'log',student:(window.__UKR_T?'teacher':sid),page:page,ua:navigator.userAgent.slice(0,100),ev:ev});
 try{if(force&&navigator.sendBeacon){navigator.sendBeacon(LOG_ENDPOINT,body)}else{fetch(LOG_ENDPOINT,{method:'POST',mode:'no-cors',body:body,keepalive:true}).catch(()=>{q=ev.concat(q).slice(-200)})}}catch(e){}};
 push('load',document.title);
 document.addEventListener('ouen-log',e=>{last=Date.now();push('tap',String(e.detail||''));send(false)});
