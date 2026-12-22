@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>毎日の課題</title><style id="nowhite">
+<title>毎日の課題</title><style id="light">details.kday .fdin>*{content-visibility:auto;contain-intrinsic-size:auto 240px}</style><style id="nowhite">
 /* 白い文字を使わない：薄い背景＋濃い文字。選ばれたものは薄い青＋濃い青の枠＋太字（2026-12-20 標準ルール。手本 k02） */
 #fk .tdy .dys button[aria-pressed="true"]{background:#dde8fb!important;color:#10213f!important;border:2px solid #2457c5!important;font-weight:800!important}
 #fk .tdy .dys button .tg{background:#fff3b0!important;color:#3a2f00!important;border:1px solid #b08a00!important}
@@ -1009,12 +1009,12 @@ if(!LOG_ENDPOINT||!sid||sid==='test'||P.has('key')||P.has('view'))return;
 const page=location.pathname.replace(/^\/ukaru-pages/,'')||'/';
 let q=[],last=Date.now(),lastFlush=0;
 const push=(t,l)=>{q.push([Date.now(),t,String(l||'').slice(0,40)]);if(q.length>200)q.shift()};
-const lab=el=>{try{const t=el.closest('a,button,summary,[role=button],label,select,input,.q,li')||el;const tg=(t.tagName||'').toLowerCase();if(tg==='input'||tg==='textarea'||tg==='select')return 'input:'+(t.id||t.name||t.type||tg);return (t.getAttribute('aria-label')||t.innerText||t.id||t.className||tg).replace(/\s+/g,' ').trim().slice(0,40)}catch(e){return ''}};
+const lab=el=>{try{const t=el.closest('a,button,summary,[role=button],label,select,input,.q,li')||el;const tg=(t.tagName||'').toLowerCase();if(tg==='input'||tg==='textarea'||tg==='select')return 'input:'+(t.id||t.name||t.type||tg);return (t.getAttribute('aria-label')||(t.textContent||'').slice(0,300)||t.id||t.className||tg).replace(/\s+/g,' ').trim().slice(0,40)}catch(e){return ''}};
 const send=(force)=>{if(!q.length)return;const n=Date.now();if(!force&&n-lastFlush<30000)return;lastFlush=n;const ev=q.splice(0,q.length);
 const body=JSON.stringify({action:'log',student:(window.__UKR_T?'teacher':sid),page:page,ua:navigator.userAgent.slice(0,100),ev:ev});
 try{if(force&&navigator.sendBeacon){navigator.sendBeacon(LOG_ENDPOINT,body)}else{fetch(LOG_ENDPOINT,{method:'POST',mode:'no-cors',body:body,keepalive:true}).catch(()=>{q=ev.concat(q).slice(-200)})}}catch(e){}};
 push('load',document.title);
-addEventListener('click',e=>{last=Date.now();push('tap',lab(e.target));send(false)},true);
+addEventListener('click',e=>{last=Date.now();const el=e.target;setTimeout(()=>{push('tap',lab(el));send(false)},0)},true);
 ['scroll','keydown','touchstart'].forEach(n=>addEventListener(n,()=>{last=Date.now()},{passive:true,capture:true}));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){last=Date.now();push('show','')}else{push('hide','');send(true)}});
 addEventListener('pagehide',()=>{push('hide','');send(true)});
