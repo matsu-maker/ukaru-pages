@@ -941,7 +941,7 @@ const D='d1127',OD='o1127',W=12e4,st=document.getElementById('rvst'),rv=document
 const fmt=t=>{if(!t)return'';const d=new Date(t);return(d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};
 const coEl=document.getElementById('co'),qs=()=>[...rv.querySelectorAll('details.rq'),...(coEl?[...coEl.querySelectorAll('.oi[data-blk="'+D+'"] details.rq')]:[])];
 let _pt0;const paint=()=>{let NR=1e9;clearTimeout(_pt0);qs().forEach(el=>{const q=el.dataset.q,a=rec[q]||[],l=a[a.length-1];
-el.querySelectorAll('.rm button').forEach(b=>b.setAttribute('aria-pressed',!!(l&&b.dataset.m===l.m&&((NR=Math.min(NR,W-(Date.now()-new Date(l.t))+30)),Date.now()-new Date(l.t)<W))));
+el.querySelectorAll('.rm button').forEach(b=>b.setAttribute('aria-pressed',!!(l&&b.dataset.m===l.m&&(Date.now()-new Date(l.t)<W&&(NR=Math.min(NR,W-(Date.now()-new Date(l.t))+30),true)))));
 el.querySelector('.rs').textContent=a.map(x=>x.m).join(' ');
 el.querySelector('.rh').textContent=a.length?a.map((x,i)=>(i+1)+'回目 '+x.m+'（'+fmt(x.t)+'）'+TAG(x)).join('　'):'';
 el.hidden=!el.closest('#co')&&only&&!(l&&(l.m==='△'||l.m==='×'))});
@@ -982,7 +982,7 @@ const D='d1204',OD='o1204',W=12e4,st=document.getElementById('rvst1204'),rv=docu
 const fmt=t=>{if(!t)return'';const d=new Date(t);return(d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};
 const coEl=document.getElementById('co'),qs=()=>[...rv.querySelectorAll('details.rq'),...(coEl?[...coEl.querySelectorAll('.oi[data-blk="'+D+'"] details.rq')]:[])];
 let _pt0;const paint=()=>{let NR=1e9;clearTimeout(_pt0);qs().forEach(el=>{const q=el.dataset.q,a=rec[q]||[],l=a[a.length-1];
-el.querySelectorAll('.rm button').forEach(b=>b.setAttribute('aria-pressed',!!(l&&b.dataset.m===l.m&&((NR=Math.min(NR,W-(Date.now()-new Date(l.t))+30)),Date.now()-new Date(l.t)<W))));
+el.querySelectorAll('.rm button').forEach(b=>b.setAttribute('aria-pressed',!!(l&&b.dataset.m===l.m&&(Date.now()-new Date(l.t)<W&&(NR=Math.min(NR,W-(Date.now()-new Date(l.t))+30),true)))));
 el.querySelector('.rs').textContent=a.map(x=>x.m).join(' ');
 el.querySelector('.rh').textContent=a.length?a.map((x,i)=>(i+1)+'回目 '+x.m+'（'+fmt(x.t)+'）'+TAG(x)).join('　'):'';
 el.hidden=!el.closest('#co')&&only&&!(l&&(l.m==='△'||l.m==='×'))});
@@ -1023,7 +1023,7 @@ const D='d1218',OD='o1218',W=12e4,st=document.getElementById('rvst1218'),rv=docu
 const fmt=t=>{if(!t)return'';const d=new Date(t);return(d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};
 const coEl=document.getElementById('co'),qs=()=>[...rv.querySelectorAll('details.rq'),...(coEl?[...coEl.querySelectorAll('.oi[data-blk="'+D+'"] details.rq')]:[])];
 let _pt0;const paint=()=>{let NR=1e9;clearTimeout(_pt0);qs().forEach(el=>{const q=el.dataset.q,a=rec[q]||[],l=a[a.length-1];
-el.querySelectorAll('.rm button').forEach(b=>b.setAttribute('aria-pressed',!!(l&&b.dataset.m===l.m&&((NR=Math.min(NR,W-(Date.now()-new Date(l.t))+30)),Date.now()-new Date(l.t)<W))));
+el.querySelectorAll('.rm button').forEach(b=>b.setAttribute('aria-pressed',!!(l&&b.dataset.m===l.m&&(Date.now()-new Date(l.t)<W&&(NR=Math.min(NR,W-(Date.now()-new Date(l.t))+30),true)))));
 el.querySelector('.rs').textContent=a.map(x=>x.m).join(' ');
 el.querySelector('.rh').textContent=a.length?a.map((x,i)=>(i+1)+'回目 '+x.m+'（'+fmt(x.t)+'）'+TAG(x)).join('　'):'';
 el.hidden=!el.closest('#co')&&only&&!(l&&(l.m==='△'||l.m==='×'))});
@@ -1064,7 +1064,7 @@ const D='d1219k',OD='o1219k',W=12e4,st=document.getElementById('rvst1219k'),rv=d
 const fmt=t=>{if(!t)return'';const d=new Date(t);return(d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};
 const coEl=document.getElementById('co'),qs=()=>[...rv.querySelectorAll('details.rq'),...(coEl?[...coEl.querySelectorAll('.oi[data-blk="'+D+'"] details.rq')]:[])];
 let _pt0;const paint=()=>{let NR=1e9;clearTimeout(_pt0);qs().forEach(el=>{const q=el.dataset.q,a=rec[q]||[],l=a[a.length-1];
-el.querySelectorAll('.rm button').forEach(b=>b.setAttribute('aria-pressed',!!(l&&b.dataset.m===l.m&&((NR=Math.min(NR,W-(Date.now()-new Date(l.t))+30)),Date.now()-new Date(l.t)<W))));
+el.querySelectorAll('.rm button').forEach(b=>b.setAttribute('aria-pressed',!!(l&&b.dataset.m===l.m&&(Date.now()-new Date(l.t)<W&&(NR=Math.min(NR,W-(Date.now()-new Date(l.t))+30),true)))));
 el.querySelector('.rs').textContent=a.map(x=>x.m).join(' ');
 el.querySelector('.rh').textContent=a.length?a.map((x,i)=>(i+1)+'回目 '+x.m+'（'+fmt(x.t)+'）'+TAG(x)).join('　'):'';
 el.hidden=!el.closest('#co')&&only&&!(l&&(l.m==='△'||l.m==='×'))});
@@ -1105,7 +1105,7 @@ const D='d1220p1',OD='o1220p1',W=12e4,st=document.getElementById('rvst1220p1'),r
 const fmt=t=>{if(!t)return'';const d=new Date(t);return(d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};
 const coEl=document.getElementById('co'),qs=()=>[...rv.querySelectorAll('details.rq'),...(coEl?[...coEl.querySelectorAll('.oi[data-blk="'+D+'"] details.rq')]:[])];
 let _pt0;const paint=()=>{let NR=1e9;clearTimeout(_pt0);qs().forEach(el=>{const q=el.dataset.q,a=rec[q]||[],l=a[a.length-1];
-el.querySelectorAll('.rm button').forEach(b=>b.setAttribute('aria-pressed',!!(l&&b.dataset.m===l.m&&((NR=Math.min(NR,W-(Date.now()-new Date(l.t))+30)),Date.now()-new Date(l.t)<W))));
+el.querySelectorAll('.rm button').forEach(b=>b.setAttribute('aria-pressed',!!(l&&b.dataset.m===l.m&&(Date.now()-new Date(l.t)<W&&(NR=Math.min(NR,W-(Date.now()-new Date(l.t))+30),true)))));
 el.querySelector('.rs').textContent=a.map(x=>x.m).join(' ');
 el.querySelector('.rh').textContent=a.length?a.map((x,i)=>(i+1)+'回目 '+x.m+'（'+fmt(x.t)+'）'+TAG(x)).join('　'):'';
 el.hidden=!el.closest('#co')&&only&&!(l&&(l.m==='△'||l.m==='×'))});
@@ -1146,7 +1146,7 @@ const D='d1220p2',OD='o1220p2',W=12e4,st=document.getElementById('rvst1220p2'),r
 const fmt=t=>{if(!t)return'';const d=new Date(t);return(d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};
 const coEl=document.getElementById('co'),qs=()=>[...rv.querySelectorAll('details.rq'),...(coEl?[...coEl.querySelectorAll('.oi[data-blk="'+D+'"] details.rq')]:[])];
 let _pt0;const paint=()=>{let NR=1e9;clearTimeout(_pt0);qs().forEach(el=>{const q=el.dataset.q,a=rec[q]||[],l=a[a.length-1];
-el.querySelectorAll('.rm button').forEach(b=>b.setAttribute('aria-pressed',!!(l&&b.dataset.m===l.m&&((NR=Math.min(NR,W-(Date.now()-new Date(l.t))+30)),Date.now()-new Date(l.t)<W))));
+el.querySelectorAll('.rm button').forEach(b=>b.setAttribute('aria-pressed',!!(l&&b.dataset.m===l.m&&(Date.now()-new Date(l.t)<W&&(NR=Math.min(NR,W-(Date.now()-new Date(l.t))+30),true)))));
 el.querySelector('.rs').textContent=a.map(x=>x.m).join(' ');
 el.querySelector('.rh').textContent=a.length?a.map((x,i)=>(i+1)+'回目 '+x.m+'（'+fmt(x.t)+'）'+TAG(x)).join('　'):'';
 el.hidden=!el.closest('#co')&&only&&!(l&&(l.m==='△'||l.m==='×'))});
@@ -1187,7 +1187,7 @@ const D='d1222p1',OD='o1222p1',W=12e4,st=document.getElementById('rvst1222p1'),r
 const fmt=t=>{if(!t)return'';const d=new Date(t);return(d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};
 const coEl=document.getElementById('co'),qs=()=>[...rv.querySelectorAll('details.rq'),...(coEl?[...coEl.querySelectorAll('.oi[data-blk="'+D+'"] details.rq')]:[])];
 let _pt0;const paint=()=>{let NR=1e9;clearTimeout(_pt0);qs().forEach(el=>{const q=el.dataset.q,a=rec[q]||[],l=a[a.length-1];
-el.querySelectorAll('.rm button').forEach(b=>b.setAttribute('aria-pressed',!!(l&&b.dataset.m===l.m&&((NR=Math.min(NR,W-(Date.now()-new Date(l.t))+30)),Date.now()-new Date(l.t)<W))));
+el.querySelectorAll('.rm button').forEach(b=>b.setAttribute('aria-pressed',!!(l&&b.dataset.m===l.m&&(Date.now()-new Date(l.t)<W&&(NR=Math.min(NR,W-(Date.now()-new Date(l.t))+30),true)))));
 el.querySelector('.rs').textContent=a.map(x=>x.m).join(' ');
 el.querySelector('.rh').textContent=a.length?a.map((x,i)=>(i+1)+'回目 '+x.m+'（'+fmt(x.t)+'）'+TAG(x)).join('　'):'';
 el.hidden=!el.closest('#co')&&only&&!(l&&(l.m==='△'||l.m==='×'))});
@@ -1228,7 +1228,7 @@ const D='d1222p2',OD='o1222p2',W=12e4,st=document.getElementById('rvst1222p2'),r
 const fmt=t=>{if(!t)return'';const d=new Date(t);return(d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};
 const coEl=document.getElementById('co'),qs=()=>[...rv.querySelectorAll('details.rq'),...(coEl?[...coEl.querySelectorAll('.oi[data-blk="'+D+'"] details.rq')]:[])];
 let _pt0;const paint=()=>{let NR=1e9;clearTimeout(_pt0);qs().forEach(el=>{const q=el.dataset.q,a=rec[q]||[],l=a[a.length-1];
-el.querySelectorAll('.rm button').forEach(b=>b.setAttribute('aria-pressed',!!(l&&b.dataset.m===l.m&&((NR=Math.min(NR,W-(Date.now()-new Date(l.t))+30)),Date.now()-new Date(l.t)<W))));
+el.querySelectorAll('.rm button').forEach(b=>b.setAttribute('aria-pressed',!!(l&&b.dataset.m===l.m&&(Date.now()-new Date(l.t)<W&&(NR=Math.min(NR,W-(Date.now()-new Date(l.t))+30),true)))));
 el.querySelector('.rs').textContent=a.map(x=>x.m).join(' ');
 el.querySelector('.rh').textContent=a.length?a.map((x,i)=>(i+1)+'回目 '+x.m+'（'+fmt(x.t)+'）'+TAG(x)).join('　'):'';
 el.hidden=!el.closest('#co')&&only&&!(l&&(l.m==='△'||l.m==='×'))});
@@ -1269,7 +1269,7 @@ const D='d1224p1',OD='o1224p1',W=12e4,st=document.getElementById('rvst1224p1'),r
 const fmt=t=>{if(!t)return'';const d=new Date(t);return(d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};
 const coEl=document.getElementById('co'),qs=()=>[...rv.querySelectorAll('details.rq'),...(coEl?[...coEl.querySelectorAll('.oi[data-blk="'+D+'"] details.rq')]:[])];
 let _pt0;const paint=()=>{let NR=1e9;clearTimeout(_pt0);qs().forEach(el=>{const q=el.dataset.q,a=rec[q]||[],l=a[a.length-1];
-el.querySelectorAll('.rm button').forEach(b=>b.setAttribute('aria-pressed',!!(l&&b.dataset.m===l.m&&((NR=Math.min(NR,W-(Date.now()-new Date(l.t))+30)),Date.now()-new Date(l.t)<W))));
+el.querySelectorAll('.rm button').forEach(b=>b.setAttribute('aria-pressed',!!(l&&b.dataset.m===l.m&&(Date.now()-new Date(l.t)<W&&(NR=Math.min(NR,W-(Date.now()-new Date(l.t))+30),true)))));
 el.querySelector('.rs').textContent=a.map(x=>x.m).join(' ');
 el.querySelector('.rh').textContent=a.length?a.map((x,i)=>(i+1)+'回目 '+x.m+'（'+fmt(x.t)+'）'+TAG(x)).join('　'):'';
 el.hidden=!el.closest('#co')&&only&&!(l&&(l.m==='△'||l.m==='×'))});
@@ -1310,7 +1310,7 @@ const D='d1224p2',OD='o1224p2',W=12e4,st=document.getElementById('rvst1224p2'),r
 const fmt=t=>{if(!t)return'';const d=new Date(t);return(d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};
 const coEl=document.getElementById('co'),qs=()=>[...rv.querySelectorAll('details.rq'),...(coEl?[...coEl.querySelectorAll('.oi[data-blk="'+D+'"] details.rq')]:[])];
 let _pt0;const paint=()=>{let NR=1e9;clearTimeout(_pt0);qs().forEach(el=>{const q=el.dataset.q,a=rec[q]||[],l=a[a.length-1];
-el.querySelectorAll('.rm button').forEach(b=>b.setAttribute('aria-pressed',!!(l&&b.dataset.m===l.m&&((NR=Math.min(NR,W-(Date.now()-new Date(l.t))+30)),Date.now()-new Date(l.t)<W))));
+el.querySelectorAll('.rm button').forEach(b=>b.setAttribute('aria-pressed',!!(l&&b.dataset.m===l.m&&(Date.now()-new Date(l.t)<W&&(NR=Math.min(NR,W-(Date.now()-new Date(l.t))+30),true)))));
 el.querySelector('.rs').textContent=a.map(x=>x.m).join(' ');
 el.querySelector('.rh').textContent=a.length?a.map((x,i)=>(i+1)+'回目 '+x.m+'（'+fmt(x.t)+'）'+TAG(x)).join('　'):'';
 el.hidden=!el.closest('#co')&&only&&!(l&&(l.m==='△'||l.m==='×'))});
@@ -1351,7 +1351,7 @@ const D='d1220',OD='o1220',W=12e4,st=document.getElementById('rvst1220'),rv=docu
 const fmt=t=>{if(!t)return'';const d=new Date(t);return(d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};
 const coEl=document.getElementById('co'),qs=()=>[...rv.querySelectorAll('details.rq'),...(coEl?[...coEl.querySelectorAll('.oi[data-blk="'+D+'"] details.rq')]:[])];
 let _pt0;const paint=()=>{let NR=1e9;clearTimeout(_pt0);qs().forEach(el=>{const q=el.dataset.q,a=rec[q]||[],l=a[a.length-1];
-el.querySelectorAll('.rm button').forEach(b=>b.setAttribute('aria-pressed',!!(l&&b.dataset.m===l.m&&((NR=Math.min(NR,W-(Date.now()-new Date(l.t))+30)),Date.now()-new Date(l.t)<W))));
+el.querySelectorAll('.rm button').forEach(b=>b.setAttribute('aria-pressed',!!(l&&b.dataset.m===l.m&&(Date.now()-new Date(l.t)<W&&(NR=Math.min(NR,W-(Date.now()-new Date(l.t))+30),true)))));
 el.querySelector('.rs').textContent=a.map(x=>x.m).join(' ');
 el.querySelector('.rh').textContent=a.length?a.map((x,i)=>(i+1)+'回目 '+x.m+'（'+fmt(x.t)+'）'+TAG(x)).join('　'):'';
 el.hidden=!el.closest('#co')&&only&&!(l&&(l.m==='△'||l.m==='×'))});
@@ -1392,7 +1392,7 @@ const D='d1220k',OD='o1220k',W=12e4,st=document.getElementById('rvst1220k'),rv=d
 const fmt=t=>{if(!t)return'';const d=new Date(t);return(d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};
 const coEl=document.getElementById('co'),qs=()=>[...rv.querySelectorAll('details.rq'),...(coEl?[...coEl.querySelectorAll('.oi[data-blk="'+D+'"] details.rq')]:[])];
 let _pt0;const paint=()=>{let NR=1e9;clearTimeout(_pt0);qs().forEach(el=>{const q=el.dataset.q,a=rec[q]||[],l=a[a.length-1];
-el.querySelectorAll('.rm button').forEach(b=>b.setAttribute('aria-pressed',!!(l&&b.dataset.m===l.m&&((NR=Math.min(NR,W-(Date.now()-new Date(l.t))+30)),Date.now()-new Date(l.t)<W))));
+el.querySelectorAll('.rm button').forEach(b=>b.setAttribute('aria-pressed',!!(l&&b.dataset.m===l.m&&(Date.now()-new Date(l.t)<W&&(NR=Math.min(NR,W-(Date.now()-new Date(l.t))+30),true)))));
 el.querySelector('.rs').textContent=a.map(x=>x.m).join(' ');
 el.querySelector('.rh').textContent=a.length?a.map((x,i)=>(i+1)+'回目 '+x.m+'（'+fmt(x.t)+'）'+TAG(x)).join('　'):'';
 el.hidden=!el.closest('#co')&&only&&!(l&&(l.m==='△'||l.m==='×'))});
@@ -1433,7 +1433,7 @@ const D='d1223k',OD='o1223k',W=12e4,st=document.getElementById('rvst1223k'),rv=d
 const fmt=t=>{if(!t)return'';const d=new Date(t);return(d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};
 const coEl=document.getElementById('co'),qs=()=>[...rv.querySelectorAll('details.rq'),...(coEl?[...coEl.querySelectorAll('.oi[data-blk="'+D+'"] details.rq')]:[])];
 let _pt0;const paint=()=>{let NR=1e9;clearTimeout(_pt0);qs().forEach(el=>{const q=el.dataset.q,a=rec[q]||[],l=a[a.length-1];
-el.querySelectorAll('.rm button').forEach(b=>b.setAttribute('aria-pressed',!!(l&&b.dataset.m===l.m&&((NR=Math.min(NR,W-(Date.now()-new Date(l.t))+30)),Date.now()-new Date(l.t)<W))));
+el.querySelectorAll('.rm button').forEach(b=>b.setAttribute('aria-pressed',!!(l&&b.dataset.m===l.m&&(Date.now()-new Date(l.t)<W&&(NR=Math.min(NR,W-(Date.now()-new Date(l.t))+30),true)))));
 el.querySelector('.rs').textContent=a.map(x=>x.m).join(' ');
 el.querySelector('.rh').textContent=a.length?a.map((x,i)=>(i+1)+'回目 '+x.m+'（'+fmt(x.t)+'）'+TAG(x)).join('　'):'';
 el.hidden=!el.closest('#co')&&only&&!(l&&(l.m==='△'||l.m==='×'))});
