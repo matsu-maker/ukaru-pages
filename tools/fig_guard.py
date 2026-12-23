@@ -216,7 +216,7 @@ def past_of(bk,p,rev):
     return f
 def check_git(bk,a,b,quiet=False):
     stop=[];ok=0
-    if not a or set(a)=={'0'}: return stop,ok
+    if not a or set(a)=={'0'}: a='origin/main'   # 新しい枝の最初の push
     for p in git('diff','--name-only','--diff-filter=M','--no-renames',a,b).split('\n'):
         if p.endswith(PAGE) and not p.startswith('tools/'):
             s,k,_=compare(bk,p,git('show',f'{a}:{p}'),git('show',f'{b}:{p}'),quiet,past_of(bk,p,a)); stop+=s; ok+=k
