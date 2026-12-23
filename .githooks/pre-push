@@ -1,0 +1,8 @@
+#!/bin/sh
+# push の前に、図の取り違えを点検する（tools/fig_guard.py）
+cd "$(git rev-parse --show-toplevel)" || exit 1
+while read -r _ new _ old; do
+  case "$new" in *[!0]*) ;; *) continue;; esac
+  case "$old" in *[!0]*) ;; *) old=origin/main;; esac
+  python3 tools/fig_guard.py check --git "$old" "$new" || exit 1
+done
