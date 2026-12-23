@@ -1206,5 +1206,55 @@ window.addEventListener('ukr-rows',e=>{let ch=0;(e.detail||[]).forEach(r=>{const
 show();upd();setInterval(upd,1500);
 })();
 </script>
+<style id="krev-css">
+#fk .krev{margin:22px 0 8px;padding-top:10px;border-top:2px solid var(--line)}
+#fk .krev>.krh{font-size:18px;font-weight:700;margin:0 0 6px}
+#fk .krev .rvd{font-size:14.5px;color:var(--sub);margin-right:6px;font-weight:500}
+#fk .rmk{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 2px}
+#fk .rmk button{font:inherit;font-size:18px;font-weight:700;min-width:52px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}
+#fk .rmk button.on[data-m=o]{background:var(--grnbg);border-color:var(--grn);color:var(--grn)}
+#fk .rmk button.on[data-m=s]{background:light-dark(#fff4d6,#3a3218);border-color:light-dark(#b07a00,#e0b84a);color:light-dark(#8a5d00,#e0b84a)}
+#fk .rmk button.on[data-m=x]{background:var(--redbg);border-color:var(--red);color:var(--red)}
+#fk .rmk button.on[data-m=q]{background:light-dark(#f1e8fb,#2e2340);border-color:light-dark(#7b3fbf,#c39bff);color:light-dark(#6a2fb0,#c39bff)}
+#fk .rmh{font-size:14px;color:var(--sub);display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+body.ukview #fk .rmk button{pointer-events:none}
+</style>
+<script>
+/* 2026-12-23 復習（前に △・×・？ を付けた問い）：問いを開いたときに、前の日の同じ科目の問いから最大6問を下に付ける（標準ルール「毎日の課題の作り方」）。
+   写した問いの ○△×？ は元の問いのボタンを押すので、同じ記録に入る。その日の「付けた」と「済み」には数えない（日の details.kday の外に置く）。 */
+(()=>{
+const MAX=6,ORD={x:0,q:1,s:2};
+const dOf=el=>{const s=el.querySelector(':scope>summary');if(!s)return null;const t=[...s.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();
+ const m=t.match(/^(\d{1,2})\/(\d{1,2})/);if(!m)return null;const mo=+m[1];return (mo<6?13:0)*100+mo*100+(+m[2])};
+const sjOf=li=>{const b=li.querySelector('.tt .sj');return b?b.textContent.trim():''};
+const st=fq=>{const mh=fq.querySelector('.mh');const cs=mh?[...mh.querySelectorAll('.chip')]:[];
+ if(cs.some(c=>/？ 分からない/.test(c.textContent)))return 'q';const ms=cs.filter(c=>/^\d+回目 /.test(c.textContent)).map(c=>c.textContent.split(' ')[1]);const L=ms[ms.length-1];
+ return L==='○'?'o':L==='△'?'s':L==='×'?'x':'n'};
+const isRedone=q=>!!document.querySelector('#fk .mk[data-q="'+q+'r"]');
+function cands(li){const me=li.querySelector('.tdfk .in>details.kday');if(!me||me.dataset.day==='osa')return [];const d0=dOf(me),sj=sjOf(li);if(d0==null||!sj)return [];
+ const out=[];let n=0;
+ document.querySelectorAll('#fk .tdy li.tli').forEach(o=>{if(o===li||sjOf(o)!==sj)return;const el=o.querySelector('.tdfk .in>details.kday');if(!el||el.dataset.day==='osa')return;const d=dOf(el);if(d==null||d>=d0)return;
+  el.querySelectorAll('.fq').forEach(fq=>{const mk=fq.querySelector('.mk[data-q]');if(!mk||isRedone(mk.dataset.q))return;const k=st(fq);if(k in ORD)out.push({fq,k,d,n:n++,lab:el.dataset.label||''})})});
+ out.sort((a,b)=>ORD[a.k]-ORD[b.k]||a.d-b.d||a.n-b.n);return out.slice(0,MAX)}
+function mirror(src,dst){const sm=src.querySelector('.mk'),sh=src.querySelector('.mh'),dm=dst.querySelector('.rmk'),dh=dst.querySelector('.rmh');
+ const sync=()=>{if(dh&&sh)dh.innerHTML=sh.innerHTML;if(dm&&sm)dm.querySelectorAll('button').forEach(b=>{const o=sm.querySelector('button[data-m="'+b.dataset.m+'"]');b.classList.toggle('on',!!o&&o.classList.contains('on'))})};
+ sync();const ob=new MutationObserver(sync);if(sm)ob.observe(sm,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});if(sh)ob.observe(sh,{subtree:true,childList:true});return ob}
+function build(li){const host=li.querySelector('.tdfk .in');if(!host)return;let box=host.querySelector(':scope>.krev');if(box){(box.obs||[]).forEach(o=>o.disconnect());box.remove()}
+ const cs=cands(li);if(!cs.length)return;
+ box=document.createElement('div');box.className='krev';box.obs=[];const h=document.createElement('p');h.className='krh';h.textContent='復習（前に △・×・？ を付けた問い）';box.appendChild(h);
+ cs.forEach(c=>{const cl=c.fq.cloneNode(true);cl.removeAttribute('id');cl.classList.remove('kdok');cl.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+  cl.querySelectorAll('details.fans').forEach(e=>{e.open=false;e.removeAttribute('data-q')});cl.querySelectorAll('.fwarn').forEach(e=>e.remove());
+  const mk=cl.querySelector('.mk'),mh=cl.querySelector('.mh'),q=mk.dataset.q;
+  mk.className='rmk';mk.removeAttribute('data-q');mk.innerHTML='';if(mh){mh.className='rmh';mh.removeAttribute('data-q')}
+  ['o','s','x','q'].forEach(m=>{const b=document.createElement('button');b.type='button';b.dataset.m=m;b.textContent=m==='o'?'○':m==='s'?'△':m==='x'?'×':'？';
+   b.addEventListener('click',()=>{const o=c.fq.querySelector('.mk button[data-m="'+m+'"]');if(o)o.click()});mk.appendChild(b)});
+  const qn=cl.querySelector('.fqq');if(qn&&c.lab){const t=document.createElement('span');t.className='rvd';t.textContent=c.lab.split(/[\s　]/)[0];qn.prepend(t)}
+  box.appendChild(cl);box.obs.push(mirror(c.fq,cl))});
+ host.appendChild(box)}
+const bind=()=>{document.querySelectorAll('#fk .tdy li.tli').forEach(li=>{const d=li.querySelector('.tdfk');if(!d||d.krevOn)return;d.krevOn=true;
+ d.addEventListener('toggle',()=>{if(d.open)build(li)});if(d.open)build(li)})};
+bind();setInterval(bind,1500);
+})();
+</script>
 <link rel="stylesheet" href="../tabsz.css"></body>
 </html>
