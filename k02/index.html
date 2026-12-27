@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja" data-theme="light"><head><script>
+<!doctype html><html lang="ja" data-theme="light"><head><script src="../near.js"></script><script>
 /* 講師の印：講師の端末で一度だけ ?teacher=1 を付けて開くと、その端末に印が残る。印のある端末からの記録は生徒IDの代わりに teacher で送る（集計で外すため）。?teacher=0 で外す。生徒の端末では何も変わらない */
 (function(){var K='ukr-teacher',on=false;try{var u=new URL(location.href),p=u.searchParams.get('teacher');
 if(p==='1')localStorage.setItem(K,'1');else if(p==='0')localStorage.removeItem(K);

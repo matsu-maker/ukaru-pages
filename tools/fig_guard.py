@@ -210,6 +210,10 @@ SCRIPT=re.compile(r'<!--.*?-->|<script\b([^>]*)>(.*?)</script\s*>',re.S|re.I)
 B64=re.compile(r'base64,[A-Za-z0-9+/]{40,}[\r\n]+(?=[A-Za-z0-9+/]{20,})')
 ATTR=re.compile(r'<[a-zA-Z][^<>\n]{0,400}[\w-]\n=\\?["\']')
 MDAY=re.compile(r'(?<![\w*+])\((\w+)\.get(UTC)?Month\(\)\s*\+\s*1\)\s*\*\s*100\s*\+\s*\1\.get(?:UTC)?Date\(\)')
+# 文の中の不等号が、タグの始まりに化ける（$0<v<1$ など）。&lt; と書く
+LTTAG=re.compile(r'<([A-Za-z]\w{0,3})(?=[<\\_^$+=]|\s*&lt;)')
+NEAR=re.compile(r'<script\b[^>]*(?:\bsrc=["\'][^"\']*\bnear\.js|\bid=["\']near-js)')
+MARK=re.compile(r'<button\b[^<>]*>\s*○'); ANSD=re.compile(r'<summary\b[^<>]*>(?:\s|<[^<>]*>)*[^<>]{0,14}(?:答え|解説)')
 NODE='const vm=require("vm");for(const [i,t] of JSON.parse(require("fs").readFileSync(0,"utf8")))try{new vm.Script(t)}catch(e){console.log(JSON.stringify([i,e.message,+((e.stack||"").match(/:(\\d+)\\n/)||[0,0])[1]]))}'
 def scripts(name,s):
     """(どこ, 種類, 中身) を順に返す"""
@@ -240,6 +244,9 @@ def broken(name,s):
     bad+=[f'画像や書体のデータの途中に改行がある {near(s,m.end())}' for m in B64.finditer(s)]
     if not name.endswith('.json'): bad+=[f'今日の日付を「月×100＋日」だけで比べている。1月に12月より前へ戻り、終わった日が全部出てくる。1〜6月は12を足して比べる {near(s,m.start())}' for m in MDAY.finditer(s) if not re.search(r'10000\s*\+\s*$',s[max(0,m.start()-12):m.start()])]
     if not name.endswith(('.js','.json')): bad+=[f'タグの途中に改行がある {near(s,m.end())}' for m in ATTR.finditer(s)]
+    if not name.endswith(('.js','.json')):
+        t=re.sub(r'=("[^"]*"|\'[^\']*\')',lambda m:'='+' '*len(m.group(1)),SCRIPT.sub(lambda m:' '*len(m.group(0)),s))
+        bad+=[f'不等号がタグに化けて、式が消える。&lt; と書く {near(s,m.start())}' for m in LTTAG.finditer(t)]
     return bad
 COUNT={'ボタン':r'<button\b','扉':r'<details\b','リンク':r'\bhref=','入力欄':r'<(?:input|textarea|select)\b','タブ':r'role=\\?["\']tab\b'}
 KEY=re.compile(r'\bdata-(?:k|q|key|qid|td|id)=\\?["\']([^"\'\\]+)')
@@ -253,6 +260,8 @@ def page(name,x,y):
     if x is not None:
         f=fewer(x,y)
         if f: print(f'  注意 {name} 減ったもの：{"、".join(f)}。わざとでなければ出さない')
+        if NEAR.search(x) and not NEAR.search(y): return [f'{name} 印のボタンを「答えを見る」の右に出す部品 near.js が消えた。古い控えから直していないか見る']+[f'{name} {b}' for b in broken(name,y)]
+    if name.endswith('.html') and not NEAR.search(y) and MARK.search(y) and ANSD.search(y): print(f'  注意 {name} ○△×？ のボタンと答えの扉があるのに near.js がない。ボタンが答えの下や扉の中だけにないか見る')
     return [f'{name} {b}' for b in broken(name,y)]
 def same(f,sha,fix=False):
     b=open(f,'rb').read(); sha=sha.lower().strip(); hit=lambda t: hashlib.sha256(t).hexdigest().startswith(sha)
@@ -280,6 +289,7 @@ MISSES=[  # (いつ・何が起きたか, 正しい見本, 壊した見本)
  ('2026-12-27 画像のデータの途中に改行が入り、生徒が開けない',_I,_I[:100]+'\n'+_I[100:]),
  ('2026-12-27 タグの途中に改行が入る',_P,_P.replace('data-k=','data-k\n=')),
  ('2026-12-27 年をまたぐと日付が戻り、終わった日のタブがたまる','<script>function t(){var d=new Date(),m=d.getMonth()+1;return (m<7?m+12:m)*100+d.getDate()}var k=(d=>d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate())</script>','<script>function t(){var d=new Date();return (d.getMonth()+1)*100+d.getDate()}</script>'),
+ ('2026-12-27 答えの不等式がタグに化けて消える','<p>$0 &lt; v &lt; 1$</p><i data-t="n<x<y">a</i><b>1</b>','<p>$0<v<\\sqrt{gR}$</p>'),
  ('ページの中のデータが途中で切れる','<script type="application/json">{"a":[1,2]}</script>','<script type="application/json">{"a":[1,2</script>'),
 ]
 def selftest():
@@ -294,6 +304,8 @@ def selftest():
         with contextlib.redirect_stdout(io.StringIO()): r=[same(f,H),same(f,H,True),same(f,H),same(f,'0'*64)]
         ok=r==[1,0,0,1]; ng+=not ok; print('  ○' if ok else '  ×','2026-12-27 取り出した控えに余分な改行が混じる（same で見つけて直す）')
     finally: shutil.rmtree(d)
+    N='<script src="../near.js"></script>'+_P; ok=not page('見本.html',N,N) and bool(page('見本.html',N,_P)); ng+=not ok
+    print('  ○' if ok else '  ×','2026-12-27 古い控えから直して、印のボタンを右に出す部品 near.js が消える')
     print('全部止まる' if not ng else f'■ {ng}件が止まらない'); return 1 if ng else 0
 def git(*a,ok=False):
     r=subprocess.run(['git','-c','core.quotepath=off','-C',REPO,*a],capture_output=True)
