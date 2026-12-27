@@ -7,6 +7,8 @@
   swap   <ページ> <科目/図の番号>...      番号の図が載っている所（番号のない図は、問いから番号が1つに決まる所）だけを、正本の今の版にする
   check  <直す前> <直した後>              ファイルかフォルダ。別の図が入っていたら、またはページが壊れていたら止まる（終了コード 1）
   check  --git [前の版] [後の版]          この git の中の全ページ。省くと origin/main と HEAD
+  diff   <直す前> <直した後>              消えた文（答え・解説・式）・足された文・番号と問題の組・並び順・日付を、1つずつ全部出す。直したつもりのない行があれば出さない
+                                          （check でも数だけ出る。生徒の印そのものはページの外にあるので、別に見比べる）
   same   [--fix] <手元のファイル> <公開中の sha256>   手元の控えが公開中と1文字も違わないか。直し始める前と、出したあとの両方で使う
                                           （sha256 は claude.ai のファイル一覧に出る。余分な改行だけの違いなら、その場所を出し、--fix で取る）
   selftest                                わざと壊した見本で、下の MISSES が全部止まるかを試す
@@ -256,7 +258,32 @@ def fewer(x,y):
     g=set(KEY.findall(x))-set(KEY.findall(y))
     if g: out.append(f'記録の番号 {len(g)}個が消えた（例 {"・".join(sorted(g)[:3])}）')
     return out
+SEG=re.compile(r'<[^<>]*>|["`\n]|\\[nt](?![a-zA-Z])')
+def segs(s):
+    """目に見える文を、タグや引用符の切れ目で分けた一覧。図と画像のデータは除く（図は番号で見る）"""
+    s=re.sub(r'base64,[A-Za-z0-9+/=\s]{40,}','',s)
+    for k,a,b in reversed(raw_figs(s)): s=s[:a]+'<svg>'+s[b:]
+    return [t for t in (re.sub(r'\s+',' ',html.unescape(t)).strip() for t in SEG.split(plain(s))) if len(t)>1 and re.search(r'[ぁ-んァ-ヶ一-龥$]|\d/\d',t)]
+def keyed(s):
+    """記録の番号 → そのすぐあとの文（番号の順）"""
+    out={}; M=list(KEY.finditer(s))
+    for m in M:
+        if m.group(1) in out: continue
+        w=segs(s[s.find('>',m.end())+1:][:3000]) if '>' in s[m.end():m.end()+2000] else []
+        out[m.group(1)]=w[0][:60] if w else ''
+    return out
+def moved(x,y):
+    """直す前と後の違い {見出し:[行]}。何も変わっていなければ空"""
+    A,B=segs(x),segs(y); a,b=collections.Counter(A),collections.Counter(B); K,L=keyed(x),keyed(y); both=[k for k in K if k in L]
+    out={'消えた文':[t for t in dict.fromkeys(A) if a[t]>b[t]],'足された文':[t for t in dict.fromkeys(B) if b[t]>a[t]],
+         '番号はあるのに問題の文が変わった':[f'{k}：{K[k]} → {L[k]}' for k in both if K[k]!=L[k]],
+         '問題の順番が変わった':[] if both==[k for k in L if k in K] else [f'{i+1}番目 {p} → {q}' for i,(p,q) in enumerate(zip(both,[k for k in L if k in K])) if p!=q],
+         '消えた番号':[k for k in K if k not in L]}
+    return {k:v for k,v in out.items() if v}
 def page(name,x,y):
+    if x is not None and x!=y:
+        d=moved(x,y)
+        if d: print(f'  見比べ {name} '+'、'.join(f'{k} {len(v)}' for k,v in d.items())+'。中身は diff で1つずつ見る')
     if x is not None:
         f=fewer(x,y)
         if f: print(f'  注意 {name} 減ったもの：{"、".join(f)}。わざとでなければ出さない')
@@ -292,8 +319,16 @@ MISSES=[  # (いつ・何が起きたか, 正しい見本, 壊した見本)
  ('2026-12-27 答えの不等式がタグに化けて消える','<p>$0 &lt; v &lt; 1$</p><i data-t="n<x<y">a</i><b>1</b>','<p>$0<v<\\sqrt{gR}$</p>'),
  ('ページの中のデータが途中で切れる','<script type="application/json">{"a":[1,2]}</script>','<script type="application/json">{"a":[1,2</script>'),
 ]
+_Q=''.join(f'<div class="q" data-k="b{i}"><p>第{i}問 $x<sub>{i}</sub>$ を求めよ</p><details><summary>答えを見る</summary>答えは $0 &lt; v_{i} &lt; 1$</details></div>' for i in (1,2,3))
+SHIFTS=[  # (何が起きたか, 壊した見本, 出るはずの見出し)
+ ('答えの式が消える（2026-12-27 物理の不等式）',_Q.replace('答えは $0 &lt; v_2 &lt; 1$','答えは'),'消えた文'),
+ ('番号と問題がずれる（印が別の問題に付く）',_Q.replace('data-k="b1"','data-k="X"').replace('data-k="b2"','data-k="b1"').replace('data-k="X"','data-k="b2"'),'番号はあるのに問題の文が変わった'),
+ ('問題が1つ消える',_Q[:_Q.index('<div class="q" data-k="b3"')],'消えた番号'),
+]
 def selftest():
     ng=0
+    for t,bad,k in SHIFTS:
+        ok=not moved(_Q,_Q) and k in moved(_Q,bad); ng+=not ok; print('  ○' if ok else '  ×',t,'（diff で知らせる）')
     for t,good,bad in MISSES:
         a,b=broken('見本.html',good),broken('見本.html',bad); ok=not a and bool(b); ng+=not ok
         print('  ○' if ok else '  ×',t,'' if ok else f'（正しい見本：{a}／壊した見本：{b}）')
@@ -353,6 +388,10 @@ def main(v):
             if not os.path.exists(a): print('  前の版なし（新しいファイル）',n); continue
             s,k,_=compare(bk,n,read(a),y); stop+=s; ok+=k
         return finish(stop,ok,bad)
+    if c=='diff' and len(v)==2:
+        d=moved(read(v[0]),read(v[1]))
+        for k,w in d.items(): print(f'■ {k} {len(w)}'); [print('  ',t[:200]) for t in w]
+        print('違いは上のとおり。直したつもりのないものが1つでもあれば出さない' if d else '文・番号・並びの違いなし'); return 1 if d else 0
     if c=='same' and len([x for x in v if x!='--fix'])==2: return same(*[x for x in v if x!='--fix'],fix='--fix' in v)
     if c=='selftest': return selftest()
     if c=='list' and v:
