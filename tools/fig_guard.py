@@ -209,6 +209,7 @@ def finish(stop,ok,bad=()):
 SCRIPT=re.compile(r'<!--.*?-->|<script\b([^>]*)>(.*?)</script\s*>',re.S|re.I)
 B64=re.compile(r'base64,[A-Za-z0-9+/]{40,}[\r\n]+(?=[A-Za-z0-9+/]{20,})')
 ATTR=re.compile(r'<[a-zA-Z][^<>\n]{0,400}[\w-]\n=\\?["\']')
+MDAY=re.compile(r'(?<![\w*+])\((\w+)\.get(UTC)?Month\(\)\s*\+\s*1\)\s*\*\s*100\s*\+\s*\1\.get(?:UTC)?Date\(\)')
 NODE='const vm=require("vm");for(const [i,t] of JSON.parse(require("fs").readFileSync(0,"utf8")))try{new vm.Script(t)}catch(e){console.log(JSON.stringify([i,e.message,+((e.stack||"").match(/:(\\d+)\\n/)||[0,0])[1]]))}'
 def scripts(name,s):
     """(どこ, 種類, 中身) を順に返す"""
@@ -237,6 +238,7 @@ def broken(name,s):
             i,e,n=json.loads(l); bad.append(f'{js[i][0]}が動かない：{e}（その {n}行目。文の途中に余分な改行がないか見る）')
     elif js: print('  注意',name,'node がないので、script が動くかは見ていない')
     bad+=[f'画像や書体のデータの途中に改行がある {near(s,m.end())}' for m in B64.finditer(s)]
+    if not name.endswith('.json'): bad+=[f'今日の日付を「月×100＋日」だけで比べている。1月に12月より前へ戻り、終わった日が全部出てくる。1〜6月は12を足して比べる {near(s,m.start())}' for m in MDAY.finditer(s) if not re.search(r'10000\s*\+\s*$',s[max(0,m.start()-12):m.start()])]
     if not name.endswith(('.js','.json')): bad+=[f'タグの途中に改行がある {near(s,m.end())}' for m in ATTR.finditer(s)]
     return bad
 COUNT={'ボタン':r'<button\b','扉':r'<details\b','リンク':r'\bhref=','入力欄':r'<(?:input|textarea|select)\b','タブ':r'role=\\?["\']tab\b'}
@@ -277,6 +279,7 @@ MISSES=[  # (いつ・何が起きたか, 正しい見本, 壊した見本)
  ('2026-12-27 文の途中に改行が入り、ボタンが動かない',_J,_J.replace('気体','気\n体')),
  ('2026-12-27 画像のデータの途中に改行が入り、生徒が開けない',_I,_I[:100]+'\n'+_I[100:]),
  ('2026-12-27 タグの途中に改行が入る',_P,_P.replace('data-k=','data-k\n=')),
+ ('2026-12-27 年をまたぐと日付が戻り、終わった日のタブがたまる','<script>function t(){var d=new Date(),m=d.getMonth()+1;return (m<7?m+12:m)*100+d.getDate()}var k=(d=>d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate())</script>','<script>function t(){var d=new Date();return (d.getMonth()+1)*100+d.getDate()}</script>'),
  ('ページの中のデータが途中で切れる','<script type="application/json">{"a":[1,2]}</script>','<script type="application/json">{"a":[1,2</script>'),
 ]
 def selftest():
