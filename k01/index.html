@@ -2,7 +2,8 @@
 <html lang="ja" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta name="robots" content="noindex,nofollow">
+<meta name="robots" content="noindex,nofollow"><style id="light-fixed">:root{color-scheme:light}</style><script id="light-lock">(function(){var r=document.documentElement;function f(){if(r.getAttribute("data-theme")!=="light")r.setAttribute("data-theme","light");r.style.colorScheme="light"}f();new MutationObserver(f).observe(r,{attributes:true,attributeFilter:["data-theme","style"]})})();</script><style id="kd-left">.katex-display,.katex-display>.katex{text-align:left!important}</style><script id="marker-unique">/* 図の矢印の頭（marker）の名前が重なると、最初の図が閉じているとき矢印が消える。2つ目からは図ごとに別の名前にする */(function(){var n=0;function fix(root){try{var seen={},ms=root.querySelectorAll("svg marker[id]");if(ms.length<2)return;ms.forEach(function(m){var id=m.id;if(!seen[id]){seen[id]=1;return}var v=m.closest("svg");while(v.parentElement&&v.parentElement.closest("svg"))v=v.parentElement.closest("svg");var nid=id+"-u"+(++n);m.id=nid;var a="url(#"+id+")",b="url(#"+nid+")";v.querySelectorAll("*").forEach(function(e){["marker-start","marker-mid","marker-end","marker","style"].forEach(function(k){var t=e.getAttribute(k);if(t&&t.indexOf(a)>=0)e.setAttribute(k,t.split(a).join(b))})})})}catch(e){}}function all(){fix(document)}var t=null;function later(){clearTimeout(t);t=setTimeout(all,200)}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){all();new MutationObserver(function(l){for(var i=0;i<l.length;i++)for(var j=0;j<l[i].addedNodes.length;j++){var x=l[i].addedNodes[j];if(x.nodeType===1&&(x.tagName==="svg"||x.querySelector&&x.querySelector("marker"))){later();return}}}).observe(document.body,{childList:true,subtree:true})})})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>毎日の課題</title><style id="light">details.kday .fdin>*{content-visibility:auto;contain-intrinsic-size:auto 240px}/* 2026-12-25 解説の手順・問題の枠 */#fk .bsst{padding-left:1.4em;margin:.4em 0}#fk .bsst li{margin:.35em 0;line-height:1.8}#fk .bseq{margin:.2em 0 .5em;overflow-x:auto;font-size:17px}#fk .kdsub{margin:.8em 0 .2em;color:#555}#fk .kdsec{font-size:17px;margin:1em 0 .4em}#fk .kdprob{border:1px solid #dfe3ea;border-radius:8px;background:#fbfbf8;padding:8px 12px;margin:6px 0 10px}#fk .kdpt{font-weight:700;margin:0 0 4px;color:#555}#fk .kqmin{display:inline-block;margin:0 .4em;padding:0 .45em;border-radius:4px;background:#eef3f8;color:#46607a;font-size:14px;font-weight:600;white-space:nowrap}</style><style id="nowhite">
 /* 白い文字を使わない：薄い背景＋濃い文字。選ばれたものは薄い青＋濃い青の枠＋太字（2026-12-20 標準ルール。手本 k02） */
@@ -464,6 +465,9 @@ h1{font-size:18px;margin:0}
 /* 応援団 */
 .squad{background:var(--band);border:1px solid var(--band-edge);border-radius:18px;padding:10px 12px 12px;overflow:hidden}
 .squad[hidden]{display:none}
+.chips .lead{flex:1 0 100%;text-align:center;font-size:12px;color:var(--muted);letter-spacing:.08em}
+.more{margin:0 0 8px;text-align:center}.more>summary{cursor:pointer;font-size:12px;color:var(--muted);list-style:none}.more>summary::-webkit-details-marker{display:none}.more>summary::before{content:'▸ '}.more[open]>summary::before{content:'▾ '}.more ul{list-style:none;margin:6px 0 0;padding:8px 12px;background:var(--bubble);border-radius:12px;font-size:13px;line-height:1.7;text-align:left;display:inline-block}
+
 .stage{display:flex;justify-content:space-around;align-items:flex-end;height:104px;gap:4px}
 .pal{width:23%;max-width:96px;cursor:pointer;background:none;border:0;padding:0;-webkit-tap-highlight-color:transparent}
 .pal:focus-visible{outline:3px solid var(--c2);border-radius:12px}
@@ -501,7 +505,7 @@ h1{font-size:18px;margin:0}
 @keyframes flt{0%,100%{transform:translateY(2px) scale(.9)}50%{transform:translateY(-8px) scale(1.1)}}
 @media (prefers-reduced-motion:reduce){.pal svg,.pal .arm,.pal.pop svg,.pal.sleep svg,.pal.sleep .z,.pal .sp,.heart{animation:none}}
 </style>
-<details class="fold" id="fold" open><summary>応援団（タップで閉じる・開く）</summary><section class="squad" id="squad" aria-label="試験の応援"><p class="tag" id="tag"></p><div class="chips" id="chips"></div><div class="stage" id="stage"></div><p class="say" id="say" aria-live="polite"></p></section></details>`;
+<details class="fold" id="fold" open><summary>応援団（タップで閉じる・開く）</summary><section class="squad" id="squad" aria-label="試験の応援"><p class="tag" id="tag"></p><div class="chips" id="chips"></div><details class="more" id="more"><summary>ほかの試験日（タップで開く）</summary><ul id="morel"></ul></details><div class="stage" id="stage"></div><p class="say" id="say" aria-live="polite"></p></section></details>`;
 var $=function(id){return sh.getElementById(id)||document.createElement('div');};
 (function(){var f=sh.getElementById('fold');if(!f)return;try{if(localStorage.getItem('ouen-fold')==='0')f.open=false;}catch(e){}f.addEventListener('toggle',function(){try{localStorage.setItem('ouen-fold',f.open?'1':'0');}catch(e){}});})();
 function th(){var t=document.documentElement.getAttribute("data-theme");var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);host.classList.toggle("dk",d);}
@@ -509,10 +513,11 @@ th(); try{new MutationObserver(th).observe(document.documentElement,{attributes:
 
 /* 本番の設定：生徒ごとの試験（日本時間の日付）。この見本は mys を例にしている */
 var CONFIG={ hideAfterHour:18, exams:[
-  {name:'共通テスト',date:'2027-01-16'},
-  {name:'神戸大学',date:'2027-02-25'},
-  {name:'広島大学（後期）',date:'2027-03-12'}
+  {name:'共テ',date:'2027-01-16'},
+  {name:'神戸',date:'2027-02-25'},
+  {name:'広島',date:'2027-03-12'}
 ]};
+CONFIG.others=['共テ：1/16（土）・17（日）', '近畿（仮）：1/30（土）・31（日）', '関西学院（仮）：2/1（月）・2（火）', '立命館（仮）：2/2（火）・3（水）、2/7（日）', '同志社（仮）：2/4（木）、2/10（水）', '神戸：前期 2/25（木）', '広島：後期 3/12（金）'];
 function jstDate(now){return new Date(now.getTime()+9*3600*1000).toISOString().slice(0,10);}
 function daysTo(date,today){return Math.round((new Date(date+'T00:00:00Z')-new Date(today+'T00:00:00Z'))/86400000);}
 /* 今日の日付(JST)と時刻から、時間帯を決める。出す試験が1つも無ければ null */
@@ -527,12 +532,16 @@ function phaseNow(today,hour){
 }
 function chips(today,hour){
   var el=$('chips'); el.innerHTML='';
-  CONFIG.exams.forEach(function(e){
+  var lead=document.createElement('span'); lead.className='lead'; lead.textContent='試験まで　あと'; el.appendChild(lead);
+  CONFIG.exams.slice().sort(function(a,b){return a.date<b.date?-1:1;}).forEach(function(e){
     var d=daysTo(e.date,today); if(d<0||(d===0&&hour>=CONFIG.hideAfterHour)) return;
     var c=document.createElement('span'); c.className='chip'+(d===0?' today':'');
-    c.innerHTML=d===0?e.name+'は今日！':e.name+'まで<b>'+d+'</b>日';
+    c.innerHTML=d===0?e.name+'は今日！':e.name+' <b>'+d+'</b>日'+(e.from?'〜':'');
     el.appendChild(c);
   });
+  var ml=$('morel'); ml.innerHTML='';
+  (CONFIG.others||[]).forEach(function(o){var li=document.createElement('li'); li.textContent=o; ml.appendChild(li);});
+  $('more').hidden=!(CONFIG.others&&CONFIG.others.length);
 }
 
 var TEXT={
@@ -593,7 +602,7 @@ var QS=[["名言","知は力なり","","smile","フランシス・ベーコン"]
 var COMM={
  sleep:['今日の分が終わったら、よく寝よう','今日は早めに休むのも作戦だよ','睡眠も大事な受験対策の1つだよ'],
  together:['わからない問題には、？を付けておこう','つまずいた問題は、？を付けて一緒に考えよう','ひとりで悩まなくて大丈夫'],
- smile:['できたところは、ちゃんと進んでるよ','毎日続けてるの、えらい！','ここまで続けてきたこと、すごいよ','昨日より、ちょっと進んだね','間違えた問題にも向き合えてる、かっこいい！'],
+ smile:['できたところは、ちゃんと進んでるよ','毎日続けてるの、えらい！','ここまで続けてきたこと、すごいよ','昨日より、進んだね','間違えた問題にも向き合えてる、かっこいい！'],
  cheer:['今日もいつも通りにやろう！','深呼吸して、いつもの調子でいこう','つまずいても大丈夫。立て直せば、ちゃんと前に進めるよ','できることを、ひとつずつやっていこう'],
  plain:['今日も一日、おつかれさま','今日の言葉、よかったら覚えて帰ってね','無理のない範囲で、今日もいこう']
 };
@@ -1257,7 +1266,7 @@ function upd(){window.__ukrRest=past.filter(x=>!x.osa&&!(x.d&&x.d<toD(12,25))).r
    y.querySelector('.ds').innerHTML='';y.querySelector('.ds').append('1日10問が目安｜この日 ',Object.assign(document.createElement('b'),{textContent:n+'問'}),'｜今週 物理 '+sp+'/30・化学 '+sc+'/30');all=all&&yd}
   x.all=all;x.yd=y?y.classList.contains('dn'):null});
  const GK={};cur.forEach(x=>{(GK[x.key]=GK[x.key]||[]).push(x)});Object.values(GK).forEach(xs=>{const al=xs.every(x=>x.done)&&xs.every(x=>x.yd!==false);xs[0].btn.classList.toggle('alld',al)});
- if(SEL){const xs=GK[SEL.key]||[SEL];let lo=0,hi=0,nd=0,nn=0;xs.forEach(x=>{const [a,b]=mins(x.min);lo+=a;hi+=b;nd+=x.done?1:0;nn+=1});const y0=xs.find(x=>x.yd!==null);if(y0){nn+=1;nd+=y0.yd?1:0}d1s.textContent=SEL.key+' にやること';{const s2=document.createElement('span');s2.className='d1n';s2.textContent='済み '+nd+'/'+nn+'｜目安 合計'+(lo===hi?lo:lo+'〜'+hi)+'分';d1s.appendChild(s2)}}
+ if(SEL){const xs=GK[SEL.key]||[SEL];let lo=0,hi=0,nd=0,nn=0;xs.forEach(x=>{const [a,b]=mins(x.min);lo+=a;hi+=b;nd+=x.done?1:0;nn+=1});const y0=xs.find(x=>x.yd!==null);if(y0){nn+=1;nd+=y0.yd?1:0}d1s.textContent=SEL.key+' にやること';{const s2=document.createElement('span');s2.className='d1n';s2.textContent='合計 目安 '+(lo===hi?(function(m){m=+m||0;var h=Math.floor(m/60),n=m%60;return (h?h+'時間':'')+(n||!h?n+'分':'')})(lo):(function(m){m=+m||0;var h=Math.floor(m/60),n=m%60;return (h?h+'時間':'')+(n||!h?n+'分':'')})(lo)+'〜'+(function(m){m=+m||0;var h=Math.floor(m/60),n=m%60;return (h?h+'時間':'')+(n||!h?n+'分':'')})(hi));d1s.appendChild(s2)}}
  let nr=0;const rec=[];past.forEach(x=>{const c=cnt(x,1);const ok=x.osa?ON(x.li.tdkey):((c.N>0&&c.o===c.N)||(!!x.d&&x.d<toD(12,25)));
   if(ok||x.osa){setLi(x,c,false);if(x.li.parentNode!==hold)hold.appendChild(x.li)}else{setLi(x,c,true);if(x.li.parentNode!==u2)u2.appendChild(x.li);nr++}
   const k=x.d?(x.d.getMonth()+1)+'/'+x.d.getDate():'';rec.push({x,c,k})});
@@ -1271,7 +1280,7 @@ function upd(){window.__ukrRest=past.filter(x=>!x.osa&&!(x.d&&x.d<toD(12,25))).r
    days[k].forEach(r=>{const li=document.createElement('li');const fin=r.x.osa?ON(r.x.li.tdkey):(ON(r.x.li.tdkey)||(r.c.N>0&&r.c.did===r.c.N));li.innerHTML='<span class="rk"></span><span class="rt"></span><span class="rd"></span>';li.querySelector('.rk').textContent=fin?'✓':'□';nn0++;if(fin)dn0++;li.querySelector('.rt').textContent=r.x.title;
     li.querySelector('.rd').textContent=r.x.osa?'':'付けた '+r.c.did+'/'+r.c.N+'・○ '+r.c.o+'・△ '+r.c.s+'・× '+r.c.x+'・？ '+r.c.q;ul.appendChild(li)});
    if(!days[k][0].x.osa){const v=Y[k]||{},n=(+v.p||0)+(+v.c||0),fin=n>=10||ON(k+':yobi');const li=document.createElement('li');li.innerHTML='<span class="rk"></span><span class="rt"></span><span class="rd"></span>';li.querySelector('.rk').textContent=fin?'✓':'□';nn0++;if(fin)dn0++;li.querySelector('.rt').textContent='予備校の復習';li.querySelector('.rd').textContent='物理 '+(+v.p||0)+'問・化学 '+(+v.c||0)+'問';ul.appendChild(li)}
-   sm.textContent=(dd?lab(dd):k)+'　済み '+dn0+'/'+nn0;const w=document.createElement('div');w.className='in';w.appendChild(ul);d.appendChild(w);pl.appendChild(d)})}
+   sm.textContent=(dd?lab(dd):k);const w=document.createElement('div');w.className='in';w.appendChild(ul);d.appendChild(w);pl.appendChild(d)})}
 }
 /* 別の端末で押した □ と問題数も、記録から戻す（新しい方を使う） */
 window.addEventListener('ukr-rows',e=>{let ch=0;(e.detail||[]).forEach(r=>{const q=String(r.q||''),j=String(r.j||'')+' '+String(r.a||''),tm=+r.t||Date.parse(r.t)||0;
