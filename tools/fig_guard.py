@@ -1,19 +1,22 @@
 #!/usr/bin/env python3
-"""図の取り違えを止める道具（全生徒・全科目共通。正本はこの1つ。別名の版を作らない）
+"""図の取り違えと、ページの壊れを止める道具（全生徒・全科目共通。正本はこの1つ。別名の版を作らない）
 
 図は「形の近さ」や「中の文字」では選ばない。図の番号（化学/Mtk-F-0006 など）と、載っている問いで照らす。
 番号は、図の正本（ukaru-library の <科目>/図/）のこれまでの全部の版の形と、ぴったり同じかで決める。
 
   swap   <ページ> <科目/図の番号>...      番号の図が載っている所（番号のない図は、問いから番号が1つに決まる所）だけを、正本の今の版にする
-  check  <直す前> <直した後>              ファイルかフォルダ。別の図が入っていたら止まる（終了コード 1）
+  check  <直す前> <直した後>              ファイルかフォルダ。別の図が入っていたら、またはページが壊れていたら止まる（終了コード 1）
   check  --git [前の版] [後の版]          この git の中の全ページ。省くと origin/main と HEAD
+  same   [--fix] <手元のファイル> <公開中の sha256>   手元の控えが公開中と1文字も違わないか。直し始める前と、出したあとの両方で使う
+                                          （sha256 は claude.ai のファイル一覧に出る。余分な改行だけの違いなら、その場所を出し、--fix で取る）
+  selftest                                わざと壊した見本で、下の MISSES が全部止まるかを試す
   list   [-v] <ページ>...                 載っている図の番号と、問いとの食い違いを見る（読むだけ）
   ledger                                  正本に図を入れたあと、台帳 tools/fig-ledger.json に足す
   ok     <前の印> <後の印> <前の図> <後の図> <理由>   止まったが正しい差し替えを1件だけ通す（図を画像で見比べてから）
 
 図の正本は、このリポジトリの隣の ukaru-library（または環境変数 UKARU_LIBRARY）から読む。check は台帳だけでも動く。
 """
-import sys,os,re,html,json,glob,hashlib,subprocess,collections,difflib
+import sys,os,re,html,json,glob,hashlib,subprocess,collections,difflib,itertools,shutil
 HERE=os.path.dirname(os.path.abspath(__file__)); REPO=os.path.dirname(HERE)
 LEDGER=os.path.join(HERE,'fig-ledger.json'); OKF=os.path.join(HERE,'fig-ok.json')
 LIB=os.environ.get('UKARU_LIBRARY') or os.path.join(os.path.dirname(REPO),'ukaru-library')
@@ -188,13 +191,107 @@ def compare(bk,name,x,y,quiet=False,past=lambda g:[]):
             ok+=1
             if not quiet: print('  通す',line)
     return stop,ok,len(B)
-def finish(stop,ok):
+def finish(stop,ok,bad=()):
+    if bad:
+        print(f'\n■ 止めました：ページが壊れている所が {len(bad)}か所。公開・push をしないで直す。')
+        for b in bad: print('  ×',b)
+        if not stop: return 1
     if stop:
         print(f'\n■ 止めました：{len(stop)}か所。公開・push をしないで、番号を先生に報告する。')
         for s in stop: print('  ×',s)
         print('正しい差し替えなら、前と後の図を画像で見比べてから ok で1件ずつ通す（使い方は --help）。')
         return 1
-    print(f'図の取り違えなし（変わった図 {ok}か所）'); return 0
+    print(f'図の取り違えなし（変わった図 {ok}か所）・ページの壊れなし'); return 0
+
+# ---------- ページの壊れ ----------
+# 直した後のページだけを見て決める。直す前の控えも同じように壊れていることがあるので、「前と同じ」では通さない（2026-12-27 の失敗）。
+# 新しいミスが見つかったら、ここに調べを1つ足し、MISSES に「わざと壊した見本」を1つ足す。selftest で止まることを確かめてから push する。
+SCRIPT=re.compile(r'<!--.*?-->|<script\b([^>]*)>(.*?)</script\s*>',re.S|re.I)
+B64=re.compile(r'base64,[A-Za-z0-9+/]{40,}[\r\n]+(?=[A-Za-z0-9+/]{20,})')
+ATTR=re.compile(r'<[a-zA-Z][^<>\n]{0,400}[\w-]\n=\\?["\']')
+NODE='const vm=require("vm");for(const [i,t] of JSON.parse(require("fs").readFileSync(0,"utf8")))try{new vm.Script(t)}catch(e){console.log(JSON.stringify([i,e.message,+((e.stack||"").match(/:(\\d+)\\n/)||[0,0])[1]]))}'
+def scripts(name,s):
+    """(どこ, 種類, 中身) を順に返す"""
+    if name.endswith('.js'): return [('ファイル','js',s)]
+    if name.endswith('.json'): return [('ファイル','json',s)]
+    out=[];n=0
+    for m in SCRIPT.finditer(s):
+        if m.group(2) is None: continue
+        n+=1; a=m.group(1); t=re.search(r'type\s*=\s*["\']?([^"\'\s>]+)',a); t=t.group(1).lower() if t else ''
+        if re.search(r'\bsrc\s*=',a) or not m.group(2).strip(): continue
+        k='json' if 'json' in t else 'js' if not t or 'javascript' in t else ''
+        if k: out.append((f'{n}番目の script（{s.count(chr(10),0,m.start())+1}行目から）',k,m.group(2)))
+    return out
+def near(t,i): return '「…'+t[max(0,i-20):i].replace('\n','⏎')+'｜'+t[i:i+20].replace('\n','⏎')+'…」'
+def broken(name,s):
+    """壊れている所の一覧。空なら問題なし"""
+    bad=[];js=[]
+    for w,k,t in scripts(name,s):
+        if k=='js': js.append((w,t)); continue
+        try: json.loads(t)
+        except ValueError as e: bad.append(f'{w}のデータが読めない：{e}')
+    if js and shutil.which('node'):
+        o=subprocess.run(['node','-e',NODE],input=json.dumps(list(enumerate(t for _,t in js))),capture_output=True,text=True)
+        if o.returncode: sys.exit('node: '+o.stderr[-300:])
+        for l in o.stdout.splitlines():
+            i,e,n=json.loads(l); bad.append(f'{js[i][0]}が動かない：{e}（その {n}行目。文の途中に余分な改行がないか見る）')
+    elif js: print('  注意',name,'node がないので、script が動くかは見ていない')
+    bad+=[f'画像や書体のデータの途中に改行がある {near(s,m.end())}' for m in B64.finditer(s)]
+    if not name.endswith(('.js','.json')): bad+=[f'タグの途中に改行がある {near(s,m.end())}' for m in ATTR.finditer(s)]
+    return bad
+COUNT={'ボタン':r'<button\b','扉':r'<details\b','リンク':r'\bhref=','入力欄':r'<(?:input|textarea|select)\b','タブ':r'role=\\?["\']tab\b'}
+KEY=re.compile(r'\bdata-(?:k|q|key|qid|td|id)=\\?["\']([^"\'\\]+)')
+def fewer(x,y):
+    """減ったもの。わざと消したのかもしれないので、止めずに知らせる"""
+    out=[f'{k} {a}→{b}' for k,p in COUNT.items() for a,b in [(len(re.findall(p,x)),len(re.findall(p,y)))] if b<a]
+    g=set(KEY.findall(x))-set(KEY.findall(y))
+    if g: out.append(f'記録の番号 {len(g)}個が消えた（例 {"・".join(sorted(g)[:3])}）')
+    return out
+def page(name,x,y):
+    if x is not None:
+        f=fewer(x,y)
+        if f: print(f'  注意 {name} 減ったもの：{"、".join(f)}。わざとでなければ出さない')
+    return [f'{name} {b}' for b in broken(name,y)]
+def same(f,sha,fix=False):
+    b=open(f,'rb').read(); sha=sha.lower().strip(); hit=lambda t: hashlib.sha256(t).hexdigest().startswith(sha)
+    if len(sha)<12: sys.exit('sha256 は12文字以上で渡す')
+    if hit(b): print('公開中と完全に同じ：',f); return 0
+    # 大きいページを何回かに分けて取り出すと、かたまり（最大 983040 バイト）の切れ目に改行が混じる
+    cut=[];at=0
+    while len(b)-at>983040:
+        i=b.rfind(b'\n',at,at+983042)
+        if i<0: break
+        cut.append(i); at=i+1
+    for n in range(len(cut)+1):
+        for c in itertools.islice(itertools.combinations(cut,n),500):
+            o=b''.join(b[i:j] for i,j in zip([0]+[x+1 for x in c],[*c,len(b)]))
+            new=o if hit(o) else o+b'\n' if hit(o+b'\n') else None
+            if new is None: continue
+            u=lambda x: b[max(0,x-60):x].decode('utf-8','ignore')[-16:]+'｜'+b[x+1:x+60].decode('utf-8','ignore')[:16]
+            why=f'余分な改行が {n}個 '+' '.join('「…'+u(x).replace('\n','⏎')+'…」' for x in c) if n else '最後の改行が1つ足りない'
+            if fix: open(f,'wb').write(new); print('公開中と完全に同じに直した：',f,why); return 0
+            print('■ 公開中と違う：',f,why,'（--fix で直せる）'); return 1
+    print(f'■ 公開中と違う：{f}（{len(b)}バイト）。この控えから直さない。取り直すか、誰かが新しい版を出していないか見る'); return 1
+_J='<script>const A={"t":"気体の性質"};</script>'; _P='<div class="q" data-k="1"><button>○</button></div>'; _I='<img src="data:image/jpeg;base64,'+'Ab3/'*40+'">'
+MISSES=[  # (いつ・何が起きたか, 正しい見本, 壊した見本)
+ ('2026-12-27 文の途中に改行が入り、ボタンが動かない',_J,_J.replace('気体','気\n体')),
+ ('2026-12-27 画像のデータの途中に改行が入り、生徒が開けない',_I,_I[:100]+'\n'+_I[100:]),
+ ('2026-12-27 タグの途中に改行が入る',_P,_P.replace('data-k=','data-k\n=')),
+ ('ページの中のデータが途中で切れる','<script type="application/json">{"a":[1,2]}</script>','<script type="application/json">{"a":[1,2</script>'),
+]
+def selftest():
+    ng=0
+    for t,good,bad in MISSES:
+        a,b=broken('見本.html',good),broken('見本.html',bad); ok=not a and bool(b); ng+=not ok
+        print('  ○' if ok else '  ×',t,'' if ok else f'（正しい見本：{a}／壊した見本：{b}）')
+    import tempfile
+    d=tempfile.mkdtemp(); f=os.path.join(d,'a.html'); t=('<p>'+'あ'*400000+'</p>').encode(); H=hashlib.sha256(t).hexdigest()
+    try:
+        open(f,'wb').write(t[:981000]+b'\n'+t[981000:]); import io,contextlib
+        with contextlib.redirect_stdout(io.StringIO()): r=[same(f,H),same(f,H,True),same(f,H),same(f,'0'*64)]
+        ok=r==[1,0,0,1]; ng+=not ok; print('  ○' if ok else '  ×','2026-12-27 取り出した控えに余分な改行が混じる（same で見つけて直す）')
+    finally: shutil.rmtree(d)
+    print('全部止まる' if not ng else f'■ {ng}件が止まらない'); return 1 if ng else 0
 def git(*a,ok=False):
     r=subprocess.run(['git','-c','core.quotepath=off','-C',REPO,*a],capture_output=True)
     if r.returncode and not ok: sys.exit('git: '+r.stderr.decode())
@@ -215,12 +312,14 @@ def past_of(bk,p,rev):
             if bk.ids(x): r.append(bk.ids(x))
     return f
 def check_git(bk,a,b,quiet=False):
-    stop=[];ok=0
+    stop=[];ok=0;bad=[]
     if not a or set(a)=={'0'}: a='origin/main'   # 新しい枝の最初の push
     for p in git('diff','--name-only','--diff-filter=M','--no-renames',a,b).split('\n'):
         if p.endswith(PAGE) and not p.startswith('tools/'):
             s,k,_=compare(bk,p,git('show',f'{a}:{p}'),git('show',f'{b}:{p}'),quiet,past_of(bk,p,a)); stop+=s; ok+=k
-    return stop,ok
+    for p in git('diff','--name-only','--diff-filter=AMR','--no-renames',a,b).split('\n'):
+        if p.endswith(PAGE) and not p.startswith('tools/'): bad+=page(p,git('show',f'{a}:{p}',ok=True) or None,git('show',f'{b}:{p}'))
+    return stop,ok,bad
 def read(p): return open(p,encoding='utf-8').read()
 def main(v):
     if not v or v[0] in('-h','--help'): print(__doc__); return 0
@@ -230,14 +329,17 @@ def main(v):
         a=v[1] if len(v)>1 else 'origin/main'; b=v[2] if len(v)>2 else 'HEAD'
         return finish(*check_git(Book(),a,b))
     if c=='check' and len(v)==2:
-        bk=Book();stop=[];ok=0
+        bk=Book();stop=[];ok=0;bad=[]
         if os.path.isdir(v[0]): L=[(os.path.relpath(f,v[1]),os.path.join(v[0],os.path.relpath(f,v[1])),f) for f in sorted(glob.glob(v[1]+'/**/*',recursive=True)) if f.endswith(PAGE)]
         else: L=[(os.path.basename(v[1]),v[0],v[1])]
         if not L: sys.exit('見比べるページがない：'+v[1])
         for n,a,b in L:
+            y=read(b); bad+=page(n,read(a) if os.path.exists(a) else None,y)
             if not os.path.exists(a): print('  前の版なし（新しいファイル）',n); continue
-            s,k,_=compare(bk,n,read(a),read(b)); stop+=s; ok+=k
-        return finish(stop,ok)
+            s,k,_=compare(bk,n,read(a),y); stop+=s; ok+=k
+        return finish(stop,ok,bad)
+    if c=='same' and len([x for x in v if x!='--fix'])==2: return same(*[x for x in v if x!='--fix'],fix='--fix' in v)
+    if c=='selftest': return selftest()
     if c=='list' and v:
         full='-v' in v; v=[x for x in v if x!='-v']
         bk=Book();bad=0
