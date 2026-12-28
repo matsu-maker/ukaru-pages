@@ -71,3 +71,29 @@ window.__nr={scan:scan,get roots(){return roots},_:{group:group,door:door,sy:sy}
 function go(){add(document);kick(1)}
 if(window.__nrDry)return;if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();
+/* 時間の書き方（2026/12/28 決定）：目安時間は 30m・3h・1h30m と出す。もとのデータ（「目安 90分」）はそのままで、画面の文字だけを変える。問題文・解説・説明の文の「分」「時間」には触らない */
+(function(){
+if(window.HM)return;
+var N='(\\d+(?:\\.\\d+)?)',NO='(?![の子母割数類布圧離散力岐配裂極量野泌解目])',
+ D=N+'(?:\\s*[〜～]\\s*'+N+')?\\s*(?:時間(?:\\s*(\\d+)\\s*分'+NO+')?(?![目割])|分'+NO+')',
+ R=new RegExp(D,'g'),
+ G=/目安[^。\n]*?(?=[。）)]|$)/g,B=new RegExp('('+D+')(が目安)','g');
+var UI='.mn,.tmin,.tsum,.kdsm,.tdtot,.cnt',ROW='.tt',DAY='#tdy,#kdview,.tday,.tdd,#t-daily,.kdday,.td,.tl';
+function hm(m){if(m<60&&m%1)return m+'m';m=Math.round(m);var h=Math.floor(m/60),r=m%60;return h?h+'h'+(r?r+'m':''):r+'m'}
+function one(s,a,b,c){var H=/時間/.test(s),k=H?60:1,x=a*k+(H&&!b&&c?+c:0);if(!b)return hm(x);var y=b*k+(H&&c?+c:0);
+ return y<60?x+'〜'+y+'m':hm(x)+'〜'+hm(y)}
+function all(s){return s.replace(R,one)}
+function tidy(s){return s.replace(/((?:\d+h)?(?:\d+m)?)（\1）/g,function(t,a){return a||t})}
+function conv(s,how){if(how==='all'||/^\s*この日の目安/.test(s))return tidy(all(s));
+ s=s.replace(/目安([^。\n]*?)（(\d+時間(?:\d+分)?)）/g,function(t,a,b){return '目安'+all(a)+'（'+all(b)+'）'});
+ return tidy(s.replace(G,all).replace(B,function(t,d){return all(d)+'が目安'}))}
+var Q=/\d\s*(?:分|時間)/,CNT=new WeakMap();
+function fix(n){var s=n.nodeValue;if(!Q.test(s))return;var p=n.parentElement;if(!p||p.closest('script,style,textarea,.katex,svg,[contenteditable]'))return;
+ var how='';if(p.closest(UI)&&p.closest(DAY+',body'))how=/目安|合計/.test(p.closest(UI).textContent)?'all':'';
+ else if(p.closest(ROW)&&p.closest(DAY)&&!/歩/.test(s))how='all';
+ if(!how){if(!/目安/.test(s)||(s.length>160&&!/^\s*この日の目安/.test(s)))return;how='meyasu'}
+ var t=conv(s,how);if(t===s)return;var c=CNT.get(p)||[0,0],w=Date.now();if(w-c[0]>2000)c=[w,0];if(++c[1]>40)return;CNT.set(p,c);n.nodeValue=t}
+function walk(r){if(r.nodeType===3){fix(r);return}if(r.nodeType!==1)return;var w=document.createTreeWalker(r,4),n,L=[];while((n=w.nextNode()))if(Q.test(n.nodeValue))L.push(n);L.forEach(fix)}
+window.HM={hm:hm,conv:conv};
+function go(){walk(document.body);new MutationObserver(function(M){M.forEach(function(m){if(m.type==='characterData')fix(m.target);else m.addedNodes.forEach(walk)})}).observe(document.body,{childList:true,characterData:true,subtree:true})}
+(function st(){if(document.body)go();else setTimeout(st,30)})()})();
