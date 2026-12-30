@@ -93,7 +93,18 @@ function fix(n){var s=n.nodeValue;if(!Q.test(s))return;var p=n.parentElement;if(
  else if(p.closest(ROW)&&p.closest(DAY)&&!/歩/.test(s))how='all';
  if(!how){if(!/目安/.test(s)||(s.length>160&&!/^\s*この日の目安/.test(s)))return;how='meyasu'}
  var t=conv(s,how);if(t===s)return;var c=CNT.get(p)||[0,0],w=Date.now();if(w-c[0]>2000)c=[w,0];if(++c[1]>40)return;CNT.set(p,c);n.nodeValue=t}
-function walk(r){if(r.nodeType===3){fix(r);return}if(r.nodeType!==1)return;var w=document.createTreeWalker(r,4),n,L=[];while((n=w.nextNode()))if(Q.test(n.nodeValue))L.push(n);L.forEach(fix)}
+function both(n){fix(n);hid(n)}
+function walk(r){if(r.nodeType===3){both(r);return}if(r.nodeType!==1)return;var w=document.createTreeWalker(r,4),n,L=[];while((n=w.nextNode()))if(Q.test(n.nodeValue)||n.nodeValue.indexOf('目安')>=0)L.push(n);L.forEach(both)}
+/* 「目安」の字を出さない（2026/12/30 決定）：毎日の課題の中で、時間の前の「目安」だけを画面で隠す。字はデータにも画面の文字列にも残すので、合計の計算や見出しの切り取りは変わらない。「外れ値の目安は？」「1日1hが目安」のような文と、ほかの科目のタブには触らない */
+var MA=/^((?:合計|計)?\s*約?\s*)\d+(?:\.\d+)?(?:[〜～]\d+(?:\.\d+)?)?(?:h|m|秒|分|時間)(?![a-zA-Z])/,
+ KA='#tdy,#kdview,#t-daily,#t-rev,#dy-days,#fk,#dhold,#dhist,#dtop,.tday,.kdday,.kday,.kdwrap';
+function hid(n){var s=n.nodeValue,i=s.indexOf('目安');if(i<0)return;var p=n.parentElement;if(!p||p.closest('script,style,textarea,.katex,svg,.hmy,[contenteditable]')||!p.closest(KA))return;
+ for(;i>=0;i=s.indexOf('目安',i+1)){var a=i,b=i+2,m,day=/^\s*この日の$/.test(s.slice(0,i))&&s.charAt(b)==='：';
+  if(day)a=i-1;else{m=/^(?:時間)?[：:]?[ \u3000]*/.exec(s.slice(b))[0];if(!a&&/^は [^。\d]{1,8}\d+(?:h|m)/.test(s.slice(b)))m='は ';else if(!MA.test(s.slice(b+m.length)))continue;
+   b+=m.length;if(/[ \u3000]$/.test(m)&&a&&!/[\s（(／・｜。、：]/.test(s.charAt(a-1)))b--}
+  var x=document.createElement('span');x.className='hmy';x.style.cssText='display:none!important';x.textContent=s.slice(a,b);
+  var r=n.splitText(a);r.splitText(b-a);r.parentNode.replaceChild(x,r);if(!n.nodeValue)n.remove();
+  hid(x.nextSibling);return}}
 window.HM={hm:hm,conv:conv};
-function go(){walk(document.body);new MutationObserver(function(M){M.forEach(function(m){if(m.type==='characterData')fix(m.target);else m.addedNodes.forEach(walk)})}).observe(document.body,{childList:true,characterData:true,subtree:true})}
+function go(){walk(document.body);new MutationObserver(function(M){M.forEach(function(m){if(m.type==='characterData')both(m.target);else m.addedNodes.forEach(walk)})}).observe(document.body,{childList:true,characterData:true,subtree:true})}
 (function st(){if(document.body)go();else setTimeout(st,30)})()})();
