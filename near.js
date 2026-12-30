@@ -108,3 +108,34 @@ function hid(n){var s=n.nodeValue,i=s.indexOf('目安');if(i<0)return;var p=n.pa
 window.HM={hm:hm,conv:conv};
 function go(){walk(document.body);new MutationObserver(function(M){M.forEach(function(m){if(m.type==='characterData')both(m.target);else m.addedNodes.forEach(walk)})}).observe(document.body,{childList:true,characterData:true,subtree:true})}
 (function st(){if(document.body)go();else setTimeout(st,30)})()})();
+
+/* 開き扉の見える形（2026/12/30）：①答え・解説の扉を開くと、いちばん下に「閉じる ▲」を出す ②毎日の課題の「〜を開く」を、下線の文字ではなくボタンの形にする ③矢印も枠もなく押す所が見えない見出しに ▼（開くと ▲）と枠を付ける。near.js の印のボタンが要らないページは、先に window.__nrDry=1 と書いて読み込むと、扉の部分だけが動く。元の見出し・○△×？・記録のしくみには触らない。ボタンの文字は CSS で出す（ページの文字列は変わらない） */
+(function(){
+if(window.__nd)return;
+var ANS=/答え|解答|正解|解説|模範/,NOT=/問題文|問題を開く|問いを開く|おさらい|未完了|過去の記録|一覧|採点|答えよ|答えなさい|答えられ/,AR=/[▼▲▶▸▾►◀▷▽△＋›»]|開く|閉じる/;
+var CSS='button.ndc{display:flex!important;align-items:center;justify-content:center;width:fit-content!important;min-width:0!important;min-height:40px!important;margin:12px 0 8px auto!important;padding:4px 16px!important;border:1.5px solid #c9d0db!important;border-radius:999px!important;background:#fff!important;color:#434c5c!important;font:700 16px/1.4 "Hiragino Sans","Yu Gothic",sans-serif!important;cursor:pointer;clear:both;float:none!important;position:static!important;touch-action:manipulation}button.ndc::before{content:"閉じる ▲"}'
++'summary.ndv::after{content:"▼";flex:none;margin-left:8px;font-size:.8em;color:#2457c5}details[open]>summary.ndv::after{content:"▲"}'
++'details:is(.rq,.ka,.tq,.ans)[open]>summary.nrs{flex-wrap:wrap}'
++'a.gt{display:inline-block!important;align-self:flex-start;position:static;margin-top:4px;padding:5px 14px!important;border:1.5px solid #2457c5!important;border-radius:999px!important;background:#eef3fd!important;color:#2457c5!important;font-weight:700;line-height:1.5;text-decoration:none!important}'
++'summary.ndp{box-sizing:border-box;min-height:48px;padding:7px 12px!important;border:1px solid #b9c8ee!important;border-radius:8px!important;background:#eef3fd!important;cursor:pointer}';
+function sum(d){for(var c=d.firstElementChild;c;c=c.nextElementSibling)if(c.tagName==='SUMMARY')return c;return null}
+function txt(s){var t='';[].forEach.call(s.childNodes,function(n){if(!(n.classList&&/(^|\s)(nrw|nrm|cmk|icgrp|cmh|hi)(\s|$)/.test(n.className)))t+=n.textContent});return t.replace(/\s+/g,'')}
+function isAns(s){var t=txt(s);return t.length<40&&ANS.test(t)&&!NOT.test(t)}
+function style(r){if(r.__nds&&r.__nds.isConnected)return;var s=document.createElement('style');s.textContent=CSS;(r===document?document.head:r).appendChild(s);r.__nds=s;if(r!==document&&!r.__ndl){r.__ndl=1;r.addEventListener('toggle',tog,true)}}
+function put(d){var s=sum(d);if(!s||!isAns(s)||d.closest('svg'))return;
+ if([].some.call(d.querySelectorAll('button,summary~*>a'),function(b){return b.closest('details')===d&&(b.classList.contains('ndc')||/閉じる/.test(b.textContent||'')&&b.textContent.trim().length<16)}))return;
+ if(!s.nextElementSibling)return;style(d.getRootNode());var b=document.createElement('button');b.type='button';b.className='ndc';b.setAttribute('aria-label','閉じる');d.appendChild(b)}
+function tog(e){var d=e.target;if(d&&d.tagName==='DETAILS'&&d.open)setTimeout(function(){if(d.isConnected&&d.open)put(d)},0);kick(120)}
+function has(e){var c=getComputedStyle(e);return parseFloat(c.borderTopWidth)>0&&c.borderTopStyle!=='none'||!/^(transparent|rgba\(\d+, \d+, \d+, 0\))$/.test(c.backgroundColor)}
+function look(s){var c=getComputedStyle(s),a=getComputedStyle(s,'::after').content,p=getComputedStyle(s,'::before').content+a,k=[].slice.call(s.querySelectorAll('*'),0,12),mark=c.display==='list-item'&&c.listStyleType!=='none'||AR.test(p)||AR.test(s.textContent)||k.some(function(e){return AR.test(getComputedStyle(e,'::before').content+getComputedStyle(e,'::after').content)||(e.tagName==='svg')});
+ return{v:!mark&&/^(none|normal)$/.test(a),p:isAns(s)&&!has(s)&&!has(s.parentElement)&&!k.some(function(e){return !e.closest('.nrw,.nrm,button')&&!/^(SVG|PATH|IMG)$/i.test(e.tagName)&&has(e)})}}
+var T=0;function kick(t){if(!T)T=setTimeout(function(){T=0;try{see()}catch(e){}},t||60)}
+function see(){var R=[document].concat(((window.__nr||{}).roots||[]).filter(function(r){return r!==document&&r.host&&r.host.isConnected}));R.forEach(function(r){style(r);var L=[];[].forEach.call(r.querySelectorAll('summary'),function(s){if(s.__ndv||!s.getClientRects().length||s.parentElement.tagName!=='DETAILS')return;s.__ndv=1;var o=look(s);if(o.v||o.p)L.push([s,o])});
+ L.forEach(function(x){if(x[1].v)x[0].classList.add('ndv');if(x[1].p)x[0].classList.add('ndp')});
+ [].forEach.call(r.querySelectorAll('details[open]'),function(d){if(!d.__ndo){d.__ndo=1;put(d)}})})}
+/* 閉じる：見出しを押したのと同じにする（ページごとの後始末＝本文の色を消すなども、いつもどおり動く） */
+window.addEventListener('click',function(e){var t=(e.composedPath&&e.composedPath()[0])||e.target;if(t&&t.classList&&t.classList.contains('ndc')){e.preventDefault();e.stopImmediatePropagation();var d=t.closest('details'),s=d&&sum(d);if(s){s.click();if(d.open)d.open=false;if(s.getBoundingClientRect().top<60)s.scrollIntoView({block:'center'})}return}kick(150)},true);
+window.__nd={see:see,put:put};
+function go(){document.addEventListener('toggle',tog,true);kick(1);setTimeout(kick,900);setTimeout(kick,3000)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
+})();
