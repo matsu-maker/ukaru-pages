@@ -1862,7 +1862,22 @@ function day(fd){if(fd.dataset.t48)return;fd.dataset.t48='1';fd.classList.add('y
  its.forEach(function(it,i){it.hidden=i!==0;it.querySelector('summary').addEventListener('click',function(e){e.preventDefault()})});
  bs[0].setAttribute('aria-selected','true');its[0].open=true;build(its[0])}
 function scan(){document.querySelectorAll('#fk .fdin.y48').forEach(function(fd){var dd=fd.closest('details.fday');if(!dd)return;if(dd.open)day(fd);else if(!dd.dataset.t48w){dd.dataset.t48w='1';dd.addEventListener('toggle',function(){if(dd.open)day(fd)})}})}
-scan();setInterval(scan,1500);
+/* 「復習（前に △・×・？ を付けた問い）」に写された予備校の小問に、問題文と解説を入れる（写しには影の中身が付いてこないため） */
+var J48=null,J48p=null,SS48=null;
+function j48(){if(J48)return Promise.resolve(J48);if(!J48p)J48p=fetch('y48.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){J48=j;return j});return J48p}
+function sh48(h,html){if(!h||h.shadowRoot)return;var r=h.attachShadow({mode:'open'});var l=document.createElement('link');l.rel='stylesheet';l.href='../katex/katex.min.css';
+ if(SS48===null){try{SS48=new CSSStyleSheet();SS48.replaceSync(J48.css+'.rvq>summary{cursor:pointer;font-weight:700;margin:4px 0 8px}')}catch(e){SS48=false}}
+ var st=document.createElement('style');if(SS48)r.adoptedStyleSheets=[SS48];else st.textContent=J48.css;var w=document.createElement('div');w.className='w';w.innerHTML=html;r.append(l,st,w)}
+function tag48(){document.querySelectorAll('#fk .fdin.y48 details.y48i[data-k]').forEach(function(it){if(it.dataset.t48k)return;it.dataset.t48k='1';var t=(it.querySelector(':scope>summary')||{}).textContent||'';
+ it.querySelectorAll('.fq').forEach(function(f){if(f.querySelector('details.fans[data-u]')){f.dataset.y48k=it.dataset.k;f.dataset.y48t=t.trim().slice(0,60)}})})}
+function fill48(){var cs=document.querySelectorAll('#fk .krev .fq[data-y48k]:not([data-y48f])');if(!cs.length)return;
+ j48().then(function(J){[].forEach.call(cs,function(cl){if(cl.dataset.y48f)return;var P=J.q[cl.dataset.y48k];if(!P)return;cl.dataset.y48f='1';cl.hidden=false;
+  var box=cl.querySelector('.y48sq');if(box&&!box.shadowRoot){var tt=(cl.dataset.y48t||'').replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]});
+   sh48(box,'<details class="rvq" open><summary>問題 '+tt+'（全文）</summary>'+P.q+'</details>')}
+  var d=cl.querySelector('details.fans[data-u]'),u=d?+d.dataset.u:-1,ex=cl.querySelector('.y48p[data-p]:not([data-p="q"])');
+  if(ex&&!ex.shadowRoot&&P.u&&P.u[u]!=null)sh48(ex,P.u[u])})}).catch(function(){})}
+function tick48(){tag48();fill48()}
+scan();setInterval(scan,1500);tick48();setInterval(tick48,700);
 })();
 </script>
 </body>
