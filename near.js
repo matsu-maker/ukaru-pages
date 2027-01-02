@@ -4,7 +4,7 @@
 if(window.__nr)return;
 var ANS=/答え|解答|正解|解説|模範/,NOT=/問題文|問題を開く|問いを開く|おさらい|未完了|過去の記録|一覧|採点/;
 var SY={'○':'o','◯':'o','△':'t','×':'x','✕':'x','？':'q','?':'q'},LB={o:'○',t:'△',x:'×',q:'？'},NM={o:'できた',t:'あやしい',x:'できなかった',q:'解説を見ても分からない'};
-var CSS='.nrw{display:inline-flex!important;gap:4px;float:right;margin:0 0 0 auto;padding-left:8px;vertical-align:middle;flex:none;order:10}.nrw.nrd{display:flex!important;float:none;clear:both;width:100%;box-sizing:border-box;justify-content:flex-end;padding:6px 0 0}.nrw.nrf{padding:6px 0 0 8px}'
+var CSS='.nrw{display:inline-flex!important;align-items:center;gap:4px;float:right;margin:0 0 0 auto;padding-left:8px;vertical-align:middle;flex:none;order:10}.nrw.nrd{display:flex!important;float:none;clear:both;width:100%;box-sizing:border-box;justify-content:flex-end;padding:6px 0 0}.nrw.nrf{padding:6px 0 0 8px}'
 +'summary.nrp{position:relative}.nrw.nrp{position:absolute;left:100%;top:50%;transform:translateY(-50%);float:none;margin:0;padding-left:10px}'
 +'.nrm{display:flex!important;flex-wrap:wrap;gap:6px 14px;clear:both;width:100%;box-sizing:border-box;padding:6px 0 2px;order:10}.nrm .nrg{display:inline-flex;align-items:center;gap:4px}.nrl::before{content:attr(data-l);font-size:15px;font-weight:700;color:#434c5c;margin-right:2px;white-space:nowrap}'
 +'button.nrb{box-sizing:border-box!important;display:inline-flex!important;align-items:center;justify-content:center;width:36px!important;height:36px!important;min-width:0!important;min-height:0!important;max-width:none!important;margin:0!important;padding:0!important;border:1px solid #c9d0db!important;border-radius:8px!important;background:#fff!important;color:#434c5c!important;font:700 17px/1 "Hiragino Sans","Yu Gothic",sans-serif!important;cursor:pointer;flex:none!important;touch-action:manipulation}button.nrb::before{content:attr(data-l)}'
@@ -40,17 +40,18 @@ function place(s,w,one,lg){
  if(one&&!lg)s.insertBefore(w,s.firstChild);else s.appendChild(w)}
 var KS=['o','t','x','q'];
 function put(d,G){
- var s=sum(d);if(!s)return;var w=s.querySelector('.nrw,.nrm'),one=G.length===1;
+ var s=sum(d);if(!s)return;var w=s.querySelector('.nrw,.nrm'),one=G.length===1,ks=KS.filter(function(k){return G.every(function(g){return g.b[k]})});
  if(s.__nrt==null)s.__nrt=(s.textContent||'').replace(/\s+/g,'').length;
- var lg=one&&s.__nrt>13,ok=w&&w.__g&&w.__g.length===G.length&&w.__g.every(function(p,i){return p===G[i].p});
+ var lg=s.__nrt>13,ok=w&&w.__g&&w.__g.length===G.length&&w.__g.every(function(p,i){return p===G[i].p});
  if(!ok){
   if(w)w.parentNode.removeChild(w);
-  w=document.createElement('span');w.className=one?(lg?'nrw nrd':'nrw'):'nrm';w.__g=G.map(function(g){return g.p});
-  G.forEach(function(g,i){var h=w;
-   if(!one){h=document.createElement('span');h.className='nrg';var l=document.createElement('span');l.className='nrl';l.setAttribute('data-l',label(g.p,i));h.appendChild(l);w.appendChild(h)}
-   KS.forEach(function(k){if(g.b[k])h.appendChild(mk(g,k))})});
-  place(s,w,one,lg)}
+  w=document.createElement('span');w.className=lg?'nrw nrd':'nrw';w.__g=G.map(function(g){return g.p});
+  if(!one){var l=document.createElement('span');l.className='nrl';l.setAttribute('data-l','全体');w.appendChild(l)}
+  (one?KS:ks).forEach(function(k){if(G[0].b[k]){var b=mk(G[0],k);if(!one){b.setAttribute('aria-label','全体：'+NM[k]);b.title='小問'+G.length+'つに、まとめて '+LB[k]}w.appendChild(b)}});
+  place(s,w,true,lg)}
  var B=w.querySelectorAll('.nrb'),i=0;
+ if(!one){[].forEach.call(B,function(b){var k=b.getAttribute('data-n');b.__d=d;b.__os=G.map(function(g){return g.b[k]});
+   var v=String(b.__os.every(on)),z=b.__os.every(function(o){return o.disabled});if(b.getAttribute('aria-pressed')!==v)b.setAttribute('aria-pressed',v);if(b.disabled!==z)b.disabled=z});return}
  G.forEach(function(g){
   KS.forEach(function(k){var o=g.b[k],b;if(!o)return;b=B[i++];if(!b)return;b.__o=o;var v=String(on(o));
    if(b.getAttribute('aria-pressed')!==v)b.setAttribute('aria-pressed',v);
@@ -66,8 +67,14 @@ function hit(m){var t=m.target;if(m.type==='attributes')return t.tagName==='BUTT
 function add(r){if(roots.indexOf(r)<0){roots.push(r);new MutationObserver(function(L){for(var i=0;i<L.length;i++)if(hit(L[i])){kick();return}}).observe(r,{childList:true,subtree:true,attributes:true,attributeFilter:['class','aria-pressed','disabled']})}}
 var AS=Element.prototype.attachShadow;if(AS)Element.prototype.attachShadow=function(o){var r=AS.call(this,o);add(r);kick();return r};
 /* 右のボタンを押したら、いちばん先に受けて、元のボタンを押したことにする（利用の記録にも、元のボタンの1回だけが残る）。ボタンのすき間を押しても答えは開かない */
-window.addEventListener('click',function(e){var t=(e.composedPath&&e.composedPath()[0])||e.target;if(!t||!t.closest)return;var b=t.closest('.nrb'),w=b||t.closest('.nrw,.nrm');if(!w)return;e.preventDefault();e.stopImmediatePropagation();if(b){var o=b.__o;if(o&&o.isConnected&&!o.disabled)o.click();kick(30)}},true);
-window.__nr={scan:scan,get roots(){return roots},_:{group:group,door:door,sy:sy}};
+window.addEventListener('click',function(e){var t=(e.composedPath&&e.composedPath()[0])||e.target;if(!t||!t.closest)return;var b=t.closest('.nrb'),w=b||t.closest('.nrw,.nrm');if(!w)return;e.preventDefault();e.stopImmediatePropagation();if(b&&b.__os){all(b);kick(30)}else if(b){var o=b.__o;if(o&&o.isConnected&&!o.disabled)o.click();kick(30)}},true);
+/* 全体の印（2027/01/02 決定）：小問が複数ある題は、見出しの右に「全体」の1組だけを出し、押すと全部の小問に同じ印を1つずつ付ける。もう付いている小問は飛ばす。全部に付いている時にもう一度押すと、全部の小問の元のボタンをもう一度押したことになる。小問ごとの印は、解説の中の元のボタンで付ける */
+function kd(d){var R=d.getRootNode(),L=[];[].forEach.call(R.querySelectorAll('button'),function(b){if(b.classList.contains('nrb')||sy(b)!=='o')return;var g=group(b);if(g&&door(g.p)===d)L.push(g)});return L}
+function all(b){var k=b.getAttribute('data-n'),d=b.__d,os=b.__os,n=os.length,un=os.every(on);if(b.__busy)return;b.__busy=1;
+ for(var i=0;i<n;i++){var o=os[i];if(!o.isConnected){var g=d.isConnected?kd(d):[];if(g.length!==n)break;os=g.map(function(x){return x.b[k]});o=os[i]}
+  if(o&&!o.disabled&&(un||!on(o)))o.click()}
+ b.__busy=0}
+window.__nr={scan:scan,all:all,get roots(){return roots},_:{group:group,door:door,sy:sy}};
 function go(){add(document);kick(1)}
 if(window.__nrDry)return;if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();
