@@ -190,7 +190,7 @@ body:not(.fk-on) #fk{display:none}
 #fk .fhk{font-size:16px;line-height:1.75;margin:10px 0 0;color:var(--sub)}
 #fk .fwarn,#fk .ferr{color:var(--red);font-size:15px;margin:4px 0}
 #fk .mk{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 2px}
-#fk .mk:empty{display:none} #fk .uqw{border:1.5px solid light-dark(#7b3fbf,#c39bff);border-radius:10px;padding:8px 10px;margin:6px 0;background:light-dark(#faf6ff,#241c33)} #fk .uqwh{font-size:16px;margin:0 0 6px;line-height:1.6} #fk .uqwc{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px} #fk .uqw button{font:inherit;font-size:16px;min-height:40px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer} #fk .uqw textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:6px;border:1px solid var(--line);border-radius:8px} #fk .uqwb{display:flex;gap:8px;margin-top:6px}
+#fk .mk:empty{display:none} #fk details.uqwd{border:1.5px solid light-dark(#7b3fbf,#c39bff);border-radius:10px;margin:6px 0;background:light-dark(#faf6ff,#241c33)} #fk details.uqwd>summary{cursor:pointer;font-size:16px;font-weight:700;padding:8px 10px;color:light-dark(#6a2fb0,#c39bff)} #fk details.uqwd>*:not(summary){margin-left:10px;margin-right:10px} #fk .uqwh{font-size:16px;margin:0 0 6px;line-height:1.6} #fk .uqwc{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px} #fk .uqwd button{font:inherit;font-size:16px;min-height:40px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer} #fk .uqwd textarea{width:calc(100% - 20px);box-sizing:border-box;font:inherit;font-size:16px;padding:6px;border:1px solid var(--line);border-radius:8px} #fk .uqwb{display:flex;gap:8px;margin:6px 10px 10px}
 #fk .mk button{font:inherit;font-size:18px;font-weight:700;min-width:52px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}
 #fk .mk button.on[data-m=o]{background:var(--grnbg);border-color:var(--grn);color:var(--grn)}
 #fk .mk button.on[data-m=s]{background:light-dark(#fff4d6,#3a3218);border-color:light-dark(#b07a00,#e0b84a);color:light-dark(#8a5d00,#e0b84a)}
@@ -1441,16 +1441,18 @@ async function flush(){if(busy||!Q.length||!student||VIEW)return;busy=true;const
  catch(e){flush.f=1;if(!/github\.io$/.test(location.hostname)){err.textContent='管理ページの中では記録は送られません（試し用）';err.style.color='#6b6b6b';err.hidden=false}else showErr('記録を送れませんでした。通信が戻ったら、次に印を押したときにまとめて送ります')}
  busy=false;if(Q.length&&!flush.f)flush()}
 window.__ukrSend=(q,judge,text)=>{if(!student||TM||VIEW)return;Q.push({t:Date.now(),q,judge,text});sv(QK,Q);flush()};
-/* 2027-01-03 ？を押したら「どこが分からないか」を書く欄を出す（記録は qw- で送る。pull では読まない） */
-function qwAsk(q,at){if(TM||VIEW)return;const mk=at||$('#fk .mk[data-q="'+q+'"]');if(!mk)return;const old=mk.parentElement.querySelector('.uqw[data-q="'+q+'"]');if(old)old.remove();
- const w=document.createElement('div');w.className='uqw';w.dataset.q=q;const p=document.createElement('p');p.className='uqwh';p.textContent='どこが分からないか、一言でも書いてもらえると、解説を直すときに助かります。';
- const cs=document.createElement('div');cs.className='uqwc';['解説の式のつながり','図・向きのイメージ','問題文の読み方','答えが合わない'].forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.addEventListener('click',()=>{ta.value=(ta.value?ta.value+'／':'')+t;ta.focus()});cs.appendChild(b)});
- const ta=document.createElement('textarea');ta.rows=2;ta.maxLength=300;ta.placeholder='例：解説の3行目の式が、なぜこうなるのか分からない';
- const bt=document.createElement('div');bt.className='uqwb';const ok=document.createElement('button');ok.type='button';ok.textContent='送る';const no=document.createElement('button');no.type='button';no.textContent='書かない';
- ok.addEventListener('click',()=>{const t=ta.value.trim();if(!t){ta.focus();return}if(window.__ukrSend)window.__ukrSend('qw-'+dayOf(q)+'-'+q,'？の中身','【？の中身】'+qlab(q)+'｜'+t);try{const K='ukr-qw-'+student,o=JSON.parse(localStorage.getItem(K)||'{}');o[q]={t:Date.now(),text:t};localStorage.setItem(K,JSON.stringify(o))}catch(e){}window.dispatchEvent(new Event('ukr-qw'));w.textContent='';const d=document.createElement('p');d.className='uqwh';d.textContent='送りました：'+t;w.appendChild(d)});
- no.addEventListener('click',()=>w.remove());bt.append(ok,no);w.append(p,cs,ta,bt);mk.after(w);ta.focus({preventScroll:true})}
-window.__ukrQwAsk=qwAsk;
-function press(q,m){if(m==='q'){const on=!qOn(q);add({k:'q',q,on});if(on)qwAsk(q);else{const o=$('#fk .uqw[data-q="'+q+'"]');if(o)o.remove()}return}else if(TM)add({k:'tmk',q,m});else if(m==='q')add({k:'q',q,on:!qOn(q)});else add({k:'mk',q,m})}
+/* 2027-01-03 ？を押したら、？のすぐ下に「どこが分からないか書く」の開き扉を開く（閉じても消えない。記録は qw- で送る。pull では読まない） */
+function qwBox(q,txt){const d=document.createElement('details');d.className='uqwd';d.dataset.q=q;const sm=document.createElement('summary');const lab=t=>{sm.textContent=t?'書いたこと：'+t+'（押すと書き直せます）':'どこが分からないか書く'};lab(txt);
+ const p=document.createElement('p');p.className='uqwh';p.textContent='どこが分からないか、一言でも書いてもらえると、解説を直すときに助かります。';
+ const cs=document.createElement('div');cs.className='uqwc';const ta=document.createElement('textarea');ta.rows=2;ta.maxLength=300;ta.placeholder='例：解説の3行目の式が、なぜこうなるのか分からない';if(txt)ta.value=txt;
+ ['解説の式のつながり','図・向きのイメージ','問題文の読み方','答えが合わない'].forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.addEventListener('click',()=>{ta.value=(ta.value?ta.value+'／':'')+t});cs.appendChild(b)});
+ const bt=document.createElement('div');bt.className='uqwb';const ok=document.createElement('button');ok.type='button';ok.textContent='送る';const no=document.createElement('button');no.type='button';no.textContent='閉じる';
+ ok.addEventListener('click',()=>{const t=ta.value.trim();if(!t)return;if(window.__ukrSend)window.__ukrSend('qw-'+dayOf(q)+'-'+q,'？の中身','【？の中身】'+qlab(q)+'｜'+t);try{const K='ukr-qw-'+student,o=JSON.parse(localStorage.getItem(K)||'{}');o[q]={t:Date.now(),text:t};localStorage.setItem(K,JSON.stringify(o))}catch(e){}lab(t);d.open=false;window.dispatchEvent(new Event('ukr-qw'))});
+ no.addEventListener('click',()=>{d.open=false});bt.append(ok,no);d.append(sm,p,cs,ta,bt);return d}
+function qwTxt(q){try{return (JSON.parse(localStorage.getItem('ukr-qw-'+student)||'{}')[q]||{}).text||''}catch(e){return ''}}
+function qwAsk(q){if(TM||VIEW)return;const mk=$('#fk .mk[data-q="'+q+'"]');if(!mk)return;let d=mk.parentElement.querySelector(':scope>.uqwd[data-q="'+q+'"]');if(!d){d=qwBox(q,qwTxt(q));mk.after(d)}d.open=true}
+window.__ukrQwBox=(q,t)=>(TM||VIEW)?null:qwBox(q,t||qwTxt(q));
+function press(q,m){if(m==='q'){const on=!qOn(q);add({k:'q',q,on});if(on)qwAsk(q);else{const o=$('#fk .uqwd[data-q="'+q+'"]');if(o)o.remove()}return}else if(TM)add({k:'tmk',q,m});else if(m==='q')add({k:'q',q,on:!qOn(q)});else add({k:'mk',q,m})}
 $$('#fk details.fans').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)add({k:'open',q:d.dataset.q})}));
 function pull(){if(!student)return;fetch(ENDPOINT+'?id='+encodeURIComponent(student)+'&page='+encodeURIComponent(location.pathname)).then(r=>r.json()).then(j=>{if(!j||!j.ok||!Array.isArray(j.rows))return;try{window.dispatchEvent(new CustomEvent('ukr-rows',{detail:j.rows}))}catch(e){}
  const pend=new Set(Q.map(x=>x.t));const keep=EV.filter(e=>!SENT(e.k)||pend.has(e.t));const srv=[];let prev=0;
@@ -1907,7 +1909,7 @@ function sh48(h,html){if(!h||h.shadowRoot)return;var r=h.attachShadow({mode:'ope
  var st=document.createElement('style');if(SS48)r.adoptedStyleSheets=[SS48];else st.textContent=J48.css;var w=document.createElement('div');w.className='w';w.innerHTML=html;r.append(l,st,w)}
 function tag48(){document.querySelectorAll('#fk .fdin.y48 details.y48i[data-k]').forEach(function(it){if(it.dataset.t48k)return;it.dataset.t48k='1';var t=(it.querySelector(':scope>summary')||{}).textContent||'';
  it.querySelectorAll('.fq').forEach(function(f){if(f.querySelector('details.fans[data-u]')){f.dataset.y48k=it.dataset.k;f.dataset.y48t=t.trim().slice(0,60)}})})}
-function fill48(){var cs=document.querySelectorAll('#fk .krev .fq[data-y48k]:not([data-y48f])');if(!cs.length)return;
+function fill48(){var cs=document.querySelectorAll('#fk .krev .fq[data-y48k]:not([data-y48f]),#fk .qpl .fq[data-y48k]:not([data-y48f])');if(!cs.length)return;
  j48().then(function(J){[].forEach.call(cs,function(cl){if(cl.dataset.y48f)return;var P=J.q[cl.dataset.y48k];if(!P)return;cl.dataset.y48f='1';cl.hidden=false;
   var box=cl.querySelector('.y48sq');if(box&&!box.shadowRoot){var tt=(cl.dataset.y48t||'').replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]});
    sh48(box,'<details class="rvq" open><summary>問題 '+tt+'（全文）</summary>'+P.q+'</details>')}
@@ -1928,20 +1930,21 @@ let sig='',obs=[];
 function go(force){const hist=document.querySelector('#fk .kdhist');if(!hist)return;const btn=hist.querySelector('.hsw button[data-p="q"]'),pl=hist.querySelector('.qpl');if(!btn||!pl)return;
  const fqs=[...document.querySelectorAll('#fk .kdwrap details.kday .fq')].filter(f=>f.querySelector('.mk[data-q]')&&isQ(f));
  btn.textContent='？の問題（'+fqs.length+'）';
- const s=fqs.map(f=>{const q=f.querySelector('.mk').dataset.q;return q+':'+((CM[q]||{}).text||'')}).join('|');if(s===sig&&!force)return;if(s===sig&&pl.firstChild)return;sig=s;
+ const s=fqs.map(f=>{const q=f.querySelector('.mk').dataset.q;return q+':'+((CM[q]||{}).text||'')}).join('|');if(s===sig&&pl.firstChild)return;if(pl.contains(document.activeElement)&&document.activeElement.tagName==='TEXTAREA')return;sig=s;
  const op=new Set([...pl.querySelectorAll('details.uqwi[open]')].map(d=>d.dataset.q));obs.forEach(o=>o.disconnect());obs=[];pl.textContent='';
  if(!fqs.length){const p=document.createElement('p');p.className='nt';p.textContent='？を付けた問いはありません。';pl.appendChild(p);return}
  const h=document.createElement('p');h.className='nt';h.textContent='解説を読んでも分からなかった問いです。分かったら ○△× を押し、？ をもう一度押して外します。';pl.appendChild(h);
  fqs.forEach(f=>{const q=f.querySelector('.mk').dataset.q,day=f.closest('details.kday'),lab=(day&&day.dataset.label)||'';
   const d=document.createElement('details');d.className='door uqwi';d.dataset.q=q;if(op.has(q))d.open=true;const sm=document.createElement('summary');const qq=f.querySelector('.fqq');
-  sm.textContent=lab.split(/[\s　]/)[0]+'　'+(lab.split(/[\s　]/)[1]||'')+'　'+((qq&&qq.textContent)||'').replace(/\s+/g,' ').replace(/^(Q\d+)\s*/,'$1 ').slice(0,40);d.appendChild(sm);
+  sm.textContent=lab.split(/[\s　]/)[0]+'　'+(lab.split(/[\s　]/)[1]||'')+'　'+(f.dataset.y48t?f.dataset.y48t+' ':'')+((qq&&qq.textContent)||'').replace(/\s+/g,' ').replace(/^(Q\d+)\s*/,'$1 ').slice(0,40);d.appendChild(sm);
   const cm=document.createElement('p');cm.className='uqwm';const c=CM[q];cm.textContent=c&&c.text?'書いたこと：'+c.text:'どこが分からないかは、まだ書いていません。';d.appendChild(cm);
-  const cl=f.cloneNode(true);cl.removeAttribute('id');cl.classList.remove('kdok');cl.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
-  cl.querySelectorAll('details.fans').forEach(e=>{e.open=false;e.removeAttribute('data-q')});cl.querySelectorAll('.fwarn,.uqw').forEach(e=>e.remove());
+  const cl=f.cloneNode(true);cl.removeAttribute('id');cl.hidden=false;cl.classList.remove('kdok');cl.removeAttribute('data-y48f');cl.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+  cl.querySelectorAll('details.fans').forEach(e=>{e.open=false;e.removeAttribute('data-q')});cl.querySelectorAll('.fwarn,.uqwd,.y48sq').forEach(e=>e.remove());
+  if(f.dataset.y48k){const bx=document.createElement('div');bx.className='y48sq';cl.prepend(bx);cl.querySelectorAll('.y48p[data-p]').forEach(e=>{const n=e.cloneNode(false);e.replaceWith(n)})}
   const mk=cl.querySelector('.mk'),mh=cl.querySelector('.mh');mk.className='rmk';mk.removeAttribute('data-q');mk.innerHTML='';if(mh){mh.className='rmh';mh.removeAttribute('data-q')}
   ['o','s','x','q'].forEach(m=>{const b=document.createElement('button');b.type='button';b.dataset.m=m;b.textContent=m==='o'?'○':m==='s'?'△':m==='x'?'×':'？';b.addEventListener('click',()=>{const o=f.querySelector('.mk button[data-m="'+m+'"]');if(o)o.click()});mk.appendChild(b)});
   d.appendChild(cl);obs.push(mirror(f,cl));
-  if(!(c&&c.text)&&window.__ukrQwAsk&&!P.has('view')&&!P.has('key')){const w=document.createElement('button');w.type='button';w.className='uqwgo';w.textContent='どこが分からないか書く';w.addEventListener('click',()=>{w.remove();window.__ukrQwAsk(q,cm)});d.appendChild(w)}
+  const bx=window.__ukrQwBox&&window.__ukrQwBox(q,c&&c.text);if(bx){const an=cl.querySelector('.rmh')||cl.querySelector('.rmk');if(an)an.after(bx);else cl.append(bx)}
   pl.appendChild(d)})}
 const st=document.createElement('style');st.textContent='#fk .qpl .uqwm{font-size:16px;margin:6px 0;padding:6px 10px;border-left:4px solid light-dark(#7b3fbf,#c39bff);background:light-dark(#faf6ff,#241c33)} #fk .qpl .uqwgo{font:inherit;font-size:16px;min-height:40px;padding:4px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;margin:6px 0} #fk .qpl .rmk{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 2px} #fk .qpl details.uqwi>summary{font-size:17px!important}';document.head.appendChild(st);
 const start=()=>{go(1);setInterval(()=>go(0),4000);if(P.get('p')==='q'){const b=document.querySelector('#fk .kdhist .hsw button[data-p="q"]');if(b&&b.getAttribute('aria-pressed')!=='true'){b.click();setTimeout(()=>b.scrollIntoView({block:'start'}),300)}}};
