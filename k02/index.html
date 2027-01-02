@@ -2199,7 +2199,7 @@ function ownerView(db,user){const box=$('#qmt'),tb=$('#qmb');if(!box)return;box.
 touch();
 })();
 </script>
-<script id="daily-js">(function(){
+<script id="moved-data">/* 後の日に載せ替えた問い（元の日の「未完了」から外す）と、授業で○になった問い。載せ替えたら必ずここに足す */window.__moved={"1229p2":[1,3,4,5,6,7,8,9,10,11],"1229p1":[4,5,8,9,10,11],"1231p1":[8,9,12],"1231p2":[4,5],"1231p3":[2,3,4,7,10,13,14,16],"1229p3":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],"1227p3":[13],"1226c1":[4,5,8,9,12,13,16,17,18,24,25,28],"1226c2":[5,7],"1226c3":[2],"1228c1":[5,7,14],"1228c2":[5,6,7,8],"1230c1":[10,11,12,13,16,19,24,26,27],"1230c2":[6]};window.__lessonok={"1228c1":[11,18],"1227p3":[3],"1231p1":[6],"1231p2":[11],"1231p3":[12]};</script><script id="daily-js">(function(){
 const W=12e4,$=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const fk=$('#m');if(!fk)return;
 const O=window.__ose=window.__ose||{src:[]};
@@ -2208,13 +2208,18 @@ const td=(()=>{const s=P.get('today');const d=s&&/^\d{4}-\d{2}-\d{2}$/.test(s)?n
 const wk=['日','月','火','水','木','金','土'];const lab=d=>(d.getMonth()+1)+'/'+d.getDate()+'（'+wk[d.getDay()]+'）';
 const qon=k=>O.qon?O.qon(k):false;
 const days=$$('.kday,.tday',fk).map(el=>({el,id:el.dataset.d,date:new Date(el.dataset.date+'T00:00:00'),title:el.dataset.title,li:null})).sort((a,b)=>b.date-a.date);
+for(let i=days.length-1;i>=0;i--)if(isNaN(days[i].date))days.splice(i,1);
+const MV=window.__moved||{},LK=window.__lessonok||{};
 days.forEach(d=>{d.past=d.date<td;d.label=lab(d.date)});
 const top=$('#dtop'),chips=$('#dchips'),topb=$('.dtopb',top),hist=$('#dhist'),ul=$('.dul',hist),none=$('.dnone',hist),pastP=$('#pastdays'),hold=$('#dhold');
 let SEL=null;
 function qstate(day){const s=O.src.find(x=>x.id==='d'+day.id),rec=s?s.rec:{};const c={n:0,x:0,s:0,q:0,o:0},items=[];let N=0;
- $$('[data-qroot] details.rq',day.el).forEach(el=>{const q=el.dataset.q,a=rec[q]||[],l=a[a.length-1],qq=qon('d'+day.id+'|'+q);N++;
+ $$('[data-qroot] details.rq',day.el).forEach(el=>{const q=el.dataset.q,ar=el.closest('[data-qroot]'),ad=(ar&&ar.dataset.d)||day.id,qn=+String(q).replace(/\D/g,'');
+  if((MV[ad]||[]).indexOf(qn)>=0)return;
+  const s2=O.src.find(x=>x.id==='d'+ad),a=((s2?s2.rec:rec)[q])||[],qq=qon('d'+ad+'|'+q);let l=a[a.length-1];
+  if((LK[ad]||[]).indexOf(qn)>=0&&(!l||l.m!=='○'))l={m:'○',t:'2027-01-01T12:00:00Z'};N++;
   const cat=qq?'q':!l?'n':l.m==='×'?'x':l.m==='△'?'s':'o';c[cat]++;
-  items.push({el,settled:cat==='o'&&Date.now()-new Date(l.t)>=W,fresh:cat==='o'&&Date.now()-new Date(l.t)<W,marked:!!l})});
+  items.push({el,ad,settled:cat==='o'&&Date.now()-new Date(l.t)>=W,fresh:cat==='o'&&Date.now()-new Date(l.t)<W,marked:!!l})});
  return {N,c,items,rem:N-items.filter(i=>i.settled).length,fr:items.filter(i=>i.fresh).length,did:items.filter(i=>i.marked).length}}
 const opened=new Set();
 hist.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.k){d.open?opened.add(d.dataset.k):opened.delete(d.dataset.k)}},true);
@@ -2236,7 +2241,7 @@ function render(){
    d.us.textContent='問いを開く（'+st.rem+'問）';
    if(d.li.parentNode!==ul)ul.appendChild(d.li);if(d.el.parentNode!==d.uin)d.uin.appendChild(d.el)}
   else{if(d.li.parentNode)d.li.remove();d.el.classList.remove('inun');if(d.el.parentNode!==hold)hold.appendChild(d.el)}
-  st.items.forEach(i=>{i.el.classList.toggle('dok',st.rem>0&&i.settled&&!qon('d'+d.id+'|'+i.el.dataset.q))})});
+  st.items.forEach(i=>{i.el.classList.toggle('dok',st.rem>0&&i.settled&&!qon('d'+i.ad+'|'+i.el.dataset.q))})});
  past.filter(x=>x.st.rem>0).forEach(x=>ul.appendChild(x.d.li));
  const ex=O.extra?O.extra():0;
  none.hidden=(nUn+ex)>0;ul.hidden=!nUn;
